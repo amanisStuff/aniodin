@@ -127,6 +127,7 @@ New-version note: keep this tracing quality/feel, but implement it behind a clea
 - Implementation stack (Java/JavaFX, web/Electron, etc.).
 - Animation model (SMIL, CSS animations, JS-driven, baked frames) and how snapshot/transition animations map to export.
 - How "curve-first, not nodes" maps to editing (Bezier under the hood, but hidden).
+- Shape-relation transform semantics: origin/anchor defines pivot; clip is mask-only (no transform inheritance); attach/follow relations explicitly define position/rotation/scale behavior (keep/inherit/align/fixed-offset, local/world offset).
 - Deformation/rigging approach — **decision:** deformation controls are defined in Asset Creation; Asset Animation poses/animates them. Options depend on asset complexity: curve-based rig (complex/character), deform box or deform polygon (simple assets, e.g. grass). All deformers implement a common Deformer interface/contract. Curve-based rig must use the curve system to stay consistent with curve-first identity.
 - Storyboard node semantics (what a "node" on a storyboard section represents: beat, note, camera cue, attachment, etc.).
 - What to reuse conceptually from `animathor/` (curve fitting, SVG path model) vs. rebuild from scratch.

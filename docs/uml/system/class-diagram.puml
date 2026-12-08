@@ -44,17 +44,27 @@ package "Project / Assets" {
 
   class ClipRelation {
     -id
+    -mode = mask/no-transform
     +apply()
   }
 
   class AttachRelation {
     -id
+    -sourceAnchor
+    -targetAnchor
+    -inheritPosition
+    -inheritRotation
+    -inheritScale
     +apply()
   }
 
   class FollowShapeRelation {
     -id
     -distance
+    -offsetMode (local/world)
+    -rotationMode (keep/inherit/align/fixed-offset)
+    -sourceAnchor
+    -targetAnchor
     +apply()
   }
 
@@ -62,6 +72,9 @@ package "Project / Assets" {
     -id
     -targetNode
     -distance
+    -offsetMode (local/world)
+    -rotationMode (keep/inherit/align/fixed-offset)
+    -sourceAnchor
     +apply()
   }
 
@@ -202,6 +215,11 @@ note bottom of FollowNodeRelation
   - shape follows shape at constant distance
   - shape follows a node on another shape
     at constant distance
+
+  Rotation/transform behavior is explicit:
+  clip=mask only, attach/follow can
+  keep/inherit/align rotation.
+  Origin/anchor defines pivot/reference.
 end note
 
 @enduml
