@@ -1,0 +1,49 @@
+@startuml
+title Sequence - Shape Creation (Curve-First)
+
+actor "Asset Designer" as Designer
+participant "Canvas Workspace" as Canvas
+participant "Tool State / Commands" as Commands
+participant "Curve Engine" as CurveEngine
+participant "SVG Document Model" as Model
+participant "Layers Panel" as Layers
+
+Designer -> Canvas: Press/drag pointer (draw sketch)
+Canvas -> Commands: Begin draw interaction
+Commands -> CurveEngine: Capture raw sketch points
+
+loop While dragging
+  Designer -> Canvas: Move pointer
+  Canvas -> CurveEngine: Append sampled points
+  CurveEngine --> Canvas: Live sketch preview
+end
+
+Designer -> Canvas: Release pointer
+Canvas -> Commands: End draw interaction
+Commands -> CurveEngine: Trace sketch to curve
+note right of CurveEngine
+  1. Remove near-duplicate points
+  2. Smooth jitter (light averaging)
+  3. Simplify (RDP, epsilon)
+  4. Fit cubic Bezier segments
+     (least-squares, smooth joins)
+  5. Enforce max_points if needed
+end note
+CurveEngine --> Commands: Cubic Bezier curve/segments
+
+Commands -> Model: Add curve to document
+Model --> Commands: Curve stored
+
+alt Connect to existing curve/shape
+  Designer -> Canvas: Start/end near existing curve
+  Commands -> Model: Join/connect curves
+  Model --> Commands: Connected curves form shape
+else New standalone curve
+  Commands -> Model: Create shape from curve(s)
+end
+
+Model --> Layers: Update layers/shapes
+Layers --> Designer: Show updated shape/layer
+Canvas --> Designer: Render traced curve/shape
+
+@enduml

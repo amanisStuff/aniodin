@@ -1,0 +1,79 @@
+@startuml
+title SVG Animation Software - Activity Diagram
+
+start
+
+:Create/open project;
+
+partition "Asset Creation (Asset Designer)" {
+  if (Import asset library?) then (yes)
+    :Import asset library;
+  else (no)
+  endif
+  :Draw curves (curve-first);
+  :Curves form shapes;
+  repeat
+    :Edit/adjust shape or style;
+    :Combine shapes into asset;
+    if (Relate shapes?) then (yes)
+      :Apply relation (clip/attach/...);
+    else (no)
+    endif
+  repeat while (More shapes/edits?) is (yes)
+  ->no;
+  :Group into parts/layers;
+  if (Compose from sub-assets?) then (yes)
+    :Insert/reuse sub-assets from asset library;
+  else (no)
+  endif
+  :Define curve-based rig / deformers / pivots;
+  :Save animatable asset to asset library;
+  if (Export asset library?) then (yes)
+    :Export asset library;
+  else (no)
+  endif
+}
+
+partition "Asset Animation (Asset Animator)" {
+  :Load asset from asset library;
+  :Pose asset using curve-based rig/controls;
+  :Create Snapshot A;
+  :Adjust pose/curve controls;
+  :Create Snapshot B;
+  if (More snapshots?) then (yes)
+    :Create additional snapshots;
+  else (no)
+  endif
+  :Set transitions between snapshots;
+  :Preview motion;
+  if (Looks right?) then (no)
+    :Adjust snapshots/transitions;
+  else (yes)
+  endif
+  :Save animation/poses;
+}
+
+partition "Storyboard (Storyboard Artist)" {
+  :Create scene/storyboard;
+  repeat
+    :Add/manage storyboard section;
+    :Add nodes to section;
+    :Add notes/comments;
+  repeat while (More sections?) is (yes)
+  ->no;
+}
+
+partition "Scene Animation (Scene Animator)" {
+  :Open scene/storyboard;
+  :Place animated assets/objects;
+  :Create scene snapshots/transitions (position/camera/layers);
+  :Preview playback;
+  if (Needs changes?) then (yes)
+    :Adjust placement/snapshots/transitions;
+  else (no)
+  endif
+  :Export animation;
+}
+
+stop
+@enduml

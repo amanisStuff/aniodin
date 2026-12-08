@@ -6,18 +6,24 @@ actor "Asset Designer\n(Character/Prop)" as Designer
 
 rectangle "Asset Creation" {
   (Create / Open Project) as UC_Project
+  (Import Asset Library) as UC_ImportLib
+  (Insert Shape from Shape Library) as UC_InsertShape
   (Draw Curves / Shapes) as UC_Draw
   (Edit Curves / Shapes) as UC_EditCurves
   (Set Stroke / Fill Style) as UC_Style
   (Combine Shapes into Asset) as UC_Combine
-  (Relate Shapes (clip/attach/...)) as UC_Relate
+  (Relate Shapes - clip/attach) as UC_Relate
   (Organize Parts / Layers) as UC_Parts
   (Compose Asset from Sub-Assets) as UC_Compose
-  (Define Curve-Based Rig / Deformers / Pivots) as UC_Rig
+  (Define Deformation Controls - Rig/Deform Box/Polygon) as UC_Rig
   (Save Asset to Asset Library) as UC_SaveAsset
+  (Save Custom Shape to Shape Library) as UC_SaveShape
+  (Export Asset Library) as UC_ExportLib
 }
 
 Designer --> UC_Project
+Designer --> UC_ImportLib
+Designer --> UC_InsertShape
 Designer --> UC_Draw
 Designer --> UC_EditCurves
 Designer --> UC_Style
@@ -27,12 +33,15 @@ Designer --> UC_Parts
 Designer --> UC_Compose
 Designer --> UC_Rig
 Designer --> UC_SaveAsset
+Designer --> UC_SaveShape
+Designer --> UC_ExportLib
 
 UC_Draw .> UC_EditCurves : <<include>>
 UC_Combine .> UC_Draw : <<include>>
 UC_Relate .> UC_Combine : <<include>>
 UC_Rig .> UC_Parts : <<include>>
 UC_SaveAsset .> UC_Rig : <<include>>
+UC_ExportLib .> UC_SaveAsset : <<depends on>>
 
 note right of UC_Draw
   Defining UX: drawing feels curve-first.

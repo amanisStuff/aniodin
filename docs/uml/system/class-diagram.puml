@@ -1,0 +1,207 @@
+@startuml
+title SVG Animation Software - Class Diagram (Planning)
+
+skinparam classAttributeIconSize 0
+
+package "Project / Assets" {
+  class Project {
+    -id
+    -name
+    +open()
+    +save()
+  }
+
+  class AssetLibrary {
+    -id
+    +addAsset(asset)
+    +removeAsset(asset)
+    +listAssets()
+    +importLibrary(source)
+    +exportLibrary(target)
+  }
+
+  class Asset {
+    -id
+    -name
+    -type
+    -origin
+    +saveToLibrary()
+  }
+
+  class Part {
+    -id
+    -name
+  }
+
+  class Shape {
+    -id
+    -closed
+  }
+
+  interface ShapeRelation {
+    +apply()
+  }
+
+  class ClipRelation {
+    -id
+    +apply()
+  }
+
+  class AttachRelation {
+    -id
+    +apply()
+  }
+
+  class FollowShapeRelation {
+    -id
+    -distance
+    +apply()
+  }
+
+  class FollowNodeRelation {
+    -id
+    -targetNode
+    -distance
+    +apply()
+  }
+
+  class Curve {
+    -id
+    -points/segments
+  }
+
+  class Style {
+    -stroke
+    -fill
+    -opacity
+  }
+
+  interface Deformer {
+    +apply()
+    +getControls()
+  }
+
+  class Rig {
+    -pivots/joints
+    -curveDeformers
+    -partHierarchy
+    +apply()
+    +getControls()
+  }
+
+  class DeformBox {
+    -position
+    -scale
+    -rotation
+    -skew/bounds
+    +apply()
+    +getControls()
+  }
+
+  class DeformPolygon {
+    -vertices
+    -handles
+    +apply()
+    +getControls()
+  }
+}
+
+package "Animation" {
+  class Snapshot {
+    -id
+    -name
+    -assetPose/curveValues
+    +capture()
+  }
+
+  class Transition {
+    -id
+    -duration
+    -easing/trigger
+  }
+}
+
+package "Scene / Storyboard" {
+  class Scene {
+    -id
+    -name
+    +export()
+  }
+
+  class Storyboard {
+    -id
+  }
+
+  class StoryboardSection {
+    -id
+    -title/order
+    -notes
+    -comments
+  }
+
+  class SectionNode {
+    -id
+    -label/type
+    -position/time
+  }
+
+  class SceneLayer {
+    -assetRef
+    -transform
+    -visibility
+  }
+}
+
+Project "1" *-- "1" AssetLibrary
+AssetLibrary "1" o-- "*" Asset
+Project "1" *-- "1" ShapeLibrary
+ShapeLibrary "1" o-- "*" Shape : custom/basic templates
+Project "1" *-- "*" Scene
+
+Asset "1" o-- "*" Asset : composed of
+Asset "1" *-- "*" Part
+Asset "1" o-- "0..1" Deformer
+Deformer <|.. Rig
+Deformer <|.. DeformBox
+Deformer <|.. DeformPolygon
+Part "1" *-- "*" Shape
+Shape "1" *-- "1..*" Curve : connected curves form shape
+Shape "1" -- "*" ShapeRelation : from
+ShapeRelation "*" --> "1" Shape : to
+ShapeRelation <|.. ClipRelation
+ShapeRelation <|.. AttachRelation
+ShapeRelation <|.. FollowShapeRelation
+ShapeRelation <|.. FollowNodeRelation
+Part "1" o-- "0..1" Style
+Rig ..> Curve : uses curve-based controls
+
+Asset "1" *-- "*" Snapshot
+Asset "1" *-- "*" Transition
+Transition "*" --> "1" Snapshot : from
+Transition "*" --> "1" Snapshot : to
+
+Scene "1" o-- "0..1" Storyboard
+Storyboard "1" *-- "*" StoryboardSection
+StoryboardSection "1" *-- "*" SectionNode
+Scene "1" *-- "*" SceneLayer
+SceneLayer "*" --> "1" Asset
+
+note right of Curve
+  User-facing concept is "curve".
+  Internal control points may exist
+  but are not the primary UX.
+end note
+
+note bottom of Rig
+  Curve-based rig/deformers.
+  Defined during Asset Creation.
+end note
+
+note bottom of FollowNodeRelation
+  Provisional names (TBD):
+  - shape follows shape at constant distance
+  - shape follows a node on another shape
+    at constant distance
+end note
+
+@enduml

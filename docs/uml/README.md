@@ -17,11 +17,14 @@ python scripts/puml_check.py docs/uml --format table
 - `system/` — system-level diagrams
   - `components.puml` — subsystem/component split (app shell, editor modules, core services)
   - `domain.puml` — domain model (grouped by responsibility)
+  - `class-diagram.puml` — planning class diagram (attributes/relations/method stubs)
   - `workflow.puml` — role-separated workflow
+  - `activity.puml` — end-to-end activity diagram (creation/animation/storyboard/scene)
+  - `sequence-shape-creation.puml` — curve-first shape creation/tracing flow
   - `sequence-curve-rig-snapshot.puml` — curve-rig snapshot/transition animation example
 
 ## Notes
 - Drawing is curve-first (not node-first) in the product UX.
 - "Nodes" in storyboard diagrams mean storyboard/section nodes, not drawing control points.
-- Rig is curve-based and defined during Asset Creation.
+- Deformation controls are defined during Asset Creation: curve-based rig, deform box, or deform polygon (depending on asset complexity).
 - Assets can be characters or objects and may be composed of sub-assets.

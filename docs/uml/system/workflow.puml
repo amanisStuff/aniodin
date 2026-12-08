@@ -12,7 +12,7 @@ partition "1. Asset Creation (Characters & Objects)" {
   :Relate shapes (clip/attach/...);
   :Group into parts/layers;
   :Compose asset from sub-assets (optional);
-  :Define curve-based rig / deformers / pivots;
+  :Define deformation controls (curve-based rig / deform box / polygon);
   :Save animatable asset to asset library;
 }
 

@@ -14,10 +14,17 @@ package "Project / Assets" {
     +assets
   }
 
+  class ShapeLibrary {
+    +id
+    +basicShapes
+    +customShapes
+  }
+
   class Asset {
     +id
     +name
     +type (character/object/prop)
+    +origin
     +parts
     +rig
     +childAssets
@@ -36,9 +43,24 @@ package "Project / Assets" {
     +curves
   }
 
-  class ShapeRelation {
+  abstract class ShapeRelation {
     +id
-    +type (clip/attach/...)
+    +apply()
+  }
+
+  class ClipRelation {
+  }
+
+  class AttachRelation {
+  }
+
+  class FollowShapeRelation {
+    +distance
+  }
+
+  class FollowNodeRelation {
+    +targetNode
+    +distance
   }
 
   class Curve {
@@ -52,21 +74,30 @@ package "Project / Assets" {
     +opacity
   }
 
+  abstract class Deformer {
+    +apply()
+  }
+
   class Rig {
     +pivots/joints
     +curveDeformers
     +partHierarchy
   }
+
+  class DeformBox {
+    +position
+    +scale
+    +rotation
+    +skew/bounds
+  }
+
+  class DeformPolygon {
+    +vertices
+    +handles
+  }
 }
 
 package "Animation" {
-  class Animation {
-    +id
-    +name
-    +snapshots
-    +transitions
-  }
-
   class Snapshot {
     +id
     +name
@@ -75,8 +106,6 @@ package "Animation" {
 
   class Transition {
     +id
-    +fromSnapshot
-    +toSnapshot
     +duration
     +easing/trigger
   }
@@ -119,22 +148,34 @@ package "Scene / Storyboard" {
 
 Project "1" -- "1" AssetLibrary
 AssetLibrary "1" -- "*" Asset
+Project "1" -- "1" ShapeLibrary
 Project "1" -- "*" Scene
 Asset "1" o-- "*" Asset : composed of
 Asset "1" -- "*" Part
-Asset "1" -- "0..1" Rig
+Asset "1" -- "0..1" Deformer
+Deformer <|-- Rig
+Deformer <|-- DeformBox
+Deformer <|-- DeformPolygon
 Rig ..> Curve : uses curve-based controls
 Part "1" -- "*" Shape
 Shape "1" -- "1..*" Curve : connected curves form shape
 Shape "1" -- "*" ShapeRelation : from
 ShapeRelation "*" --> "1" Shape : to
+ShapeRelation <|-- ClipRelation
+ShapeRelation <|-- AttachRelation
+ShapeRelation <|-- FollowShapeRelation
+ShapeRelation <|-- FollowNodeRelation
 Part "1" -- "0..1" Style
 
-Asset "1" -- "*" Animation
-Animation "1" -- "*" Snapshot
-Animation "1" -- "*" Transition
+Asset "1" *-- "*" Snapshot
+Asset "1" *-- "*" Transition
 Transition "*" --> "1" Snapshot : from
 Transition "*" --> "1" Snapshot : to
+
+note bottom of Transition
+  A transition connects two snapshots
+  of the same asset (from -> to).
+end note
 
 Scene "1" -- "0..1" Storyboard
 Storyboard "1" -- "*" StoryboardSection
@@ -150,8 +191,16 @@ end note
 
 note bottom of Rig
   Defined during Asset Creation.
-  Rig uses the curve system
-  (curve-based deformers/controls).
+  Complex assets may use a curve-based rig.
+  Simple assets (e.g. grass) may use a
+  DeformBox or DeformPolygon instead.
+end note
+
+note bottom of FollowNodeRelation
+  Provisional names (TBD):
+  - shape follows shape at constant distance
+  - shape follows a node on another shape
+    at constant distance
 end note
 
 note bottom of SectionNode

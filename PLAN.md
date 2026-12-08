@@ -33,8 +33,8 @@ Reference: `layout.svg` (1366x768 mock; colors are placeholders).
 - **Right-side bottom panel**: shape library (basic geometric shapes + custom shapes).
 
 ## Suggested architecture (high level)
-- **Core / Model**: SVG document model, curve primitives, connected curves forming shapes, stroke/fill, layers/groups, project asset library.
-- **Asset Creation**: curve drawing/editing tools, create shapes (connected curves), combine shapes into assets, relate shapes (e.g. clip/attach), parts/layers, curve-based rig/deformers/pivots, save to reusable animatable asset in the project asset library (character or object).
+- **Core / Model**: SVG document model, curve primitives, connected curves forming shapes, stroke/fill, layers/groups, project asset library (import/export supported), shape library (basic geometric + custom shapes).
+- **Asset Creation**: curve drawing/editing tools, create shapes (connected curves), combine shapes into assets, relate shapes via a common ShapeRelation interface (e.g. clip/attach; plus TBD-named relations: shape follows shape at constant distance; shape follows a node on another shape at constant distance), parts/layers, deformation controls (curve-based rig, deform box, or deform polygon depending on asset), save to reusable animatable asset in the project asset library (character or object).
 - **Asset Animation**: pose existing rig/controls, create snapshots (PowerPoint-inspired states), define transitions, interpolation/preview/reuse (rig/controls defined in creation; animation consumes them). No complex playhead timeline.
 - **Scene Animation**: storyboard (sections + nodes + notes/comments), stage/camera, scene snapshots/transitions, import/place animated assets, layering, playback/export.
 - **Rendering/Export**: SVG/SMIL/CSS/frames/video pipeline (decision TBD).
@@ -55,7 +55,10 @@ Planned diagrams:
 - `docs/uml/usecases/scene-animator.puml` — Scene Animator use cases (scene composition/export).
 - `docs/uml/system/components.puml` — subsystem/component split (app shell, editor modules, core services).
 - `docs/uml/system/domain.puml` — core domain model grouped by responsibility (project/assets, animation snapshots/transitions, scene/storyboard).
+- `docs/uml/system/class-diagram.puml` — planning class diagram (attributes/relations/method stubs).
 - `docs/uml/system/workflow.puml` — role-separated workflow across the 3 parts.
+- `docs/uml/system/activity.puml` — end-to-end activity diagram (decisions/loops across asset creation, animation, storyboard, scene).
+- `docs/uml/system/sequence-shape-creation.puml` — sequence for curve-first shape creation (sketch capture -> trace -> connected curves form shape).
 - `docs/uml/system/sequence-curve-rig-snapshot.puml` — sequence for curve-based rig animation (redraw arm curve in snapshots + transition interpolation).
 
 **Established "tests" for PlantUML:**
@@ -124,6 +127,6 @@ New-version note: keep this tracing quality/feel, but implement it behind a clea
 - Implementation stack (Java/JavaFX, web/Electron, etc.).
 - Animation model (SMIL, CSS animations, JS-driven, baked frames) and how snapshot/transition animations map to export.
 - How "curve-first, not nodes" maps to editing (Bezier under the hood, but hidden).
-- Rigging approach (bones, mesh deformation, path morphing, pivots/groups) — **decision:** rig/deformers/pivots are defined in Asset Creation; Asset Animation poses/animates the rig. Rig must use the curve system (curve-based deformers/controls) to stay consistent with the curve-first product identity.
+- Deformation/rigging approach — **decision:** deformation controls are defined in Asset Creation; Asset Animation poses/animates them. Options depend on asset complexity: curve-based rig (complex/character), deform box or deform polygon (simple assets, e.g. grass). All deformers implement a common Deformer interface/contract. Curve-based rig must use the curve system to stay consistent with curve-first identity.
 - Storyboard node semantics (what a "node" on a storyboard section represents: beat, note, camera cue, attachment, etc.).
 - What to reuse conceptually from `animathor/` (curve fitting, SVG path model) vs. rebuild from scratch.

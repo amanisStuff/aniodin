@@ -106,4 +106,10 @@ note bottom of SnapshotEngine
   with transitions (no complex playhead).
 end note
 
+note right of RigEngine
+  Deformation options:
+  curve-based rig, deform box,
+  or deform polygon.
+end note
+
 @enduml
