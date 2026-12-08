@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+title Use Cases - Asset Designer (Characters & Objects)
+
+actor "Asset Designer\n(Character/Prop)" as Designer
+
+rectangle "Asset Creation" {
+  (Create / Open Project) as UC_Project
+  (Draw Asset with Curves) as UC_Draw
+  (Edit Curves / Shapes) as UC_EditCurves
+  (Set Stroke / Fill Style) as UC_Style
+  (Organize Parts / Layers) as UC_Parts
+  (Define Rig / Deformers / Pivots) as UC_Rig
+  (Save Animatable Asset) as UC_SaveAsset
+}
+
+Designer --> UC_Project
+Designer --> UC_Draw
+Designer --> UC_EditCurves
+Designer --> UC_Style
+Designer --> UC_Parts
+Designer --> UC_Rig
+Designer --> UC_SaveAsset
+
+UC_Draw .> UC_EditCurves : <<include>>
+UC_Rig .> UC_Parts : <<include>>
+UC_SaveAsset .> UC_Rig : <<include>>
+
+note right of UC_Draw
+  Defining UX: drawing feels curve-first.
+  Applies to characters and objects/props.
+end note
+
+@enduml

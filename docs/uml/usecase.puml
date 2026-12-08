@@ -1,0 +1,96 @@
+@startuml
+left to right direction
+title SVG Animation Software - Use Case Diagram (Overview)
+
+actor "Asset Designer\n(Character/Prop)" as Designer
+actor "Asset Animator" as Animator
+actor "Storyboard Artist" as StoryArtist
+actor "Scene Animator" as SceneAnimator
+
+rectangle "SVG Animation Software" {
+  (Create / Open Project) as UC_Project
+
+  package "Asset Creation (Characters & Objects)" {
+    (Draw Asset with Curves) as UC_Draw
+    (Edit Curves / Shapes) as UC_EditCurves
+    (Set Stroke / Fill Style) as UC_Style
+    (Organize Parts / Layers) as UC_Parts
+    (Define Rig / Deformers / Pivots) as UC_Rig
+    (Save Animatable Asset) as UC_SaveAsset
+  }
+
+  package "Asset Animation (Characters & Objects)" {
+    (Load Animatable Asset) as UC_LoadAsset
+    (Pose Asset) as UC_Pose
+    (Set Keyframes on Timeline) as UC_Keyframes
+    (Preview Asset Animation) as UC_PreviewAnim
+    (Save Animation / Poses) as UC_SaveAnim
+  }
+
+  package "Scene Animation" {
+    (Create Scene) as UC_Scene
+    (Create Storyboard) as UC_Storyboard
+    (Add / Manage Storyboard Sections) as UC_Sections
+    (Add Nodes to Each Section) as UC_Nodes
+    (Place Assets / Objects) as UC_Place
+    (Animate Scene Timeline) as UC_SceneTimeline
+    (Control Camera / Layers) as UC_Camera
+    (Preview Playback) as UC_Playback
+    (Export Animation) as UC_Export
+  }
+}
+
+Designer --> UC_Project
+Animator --> UC_Project
+StoryArtist --> UC_Project
+SceneAnimator --> UC_Project
+
+Designer --> UC_Draw
+Designer --> UC_EditCurves
+Designer --> UC_Style
+Designer --> UC_Parts
+Designer --> UC_Rig
+Designer --> UC_SaveAsset
+
+Animator --> UC_LoadAsset
+Animator --> UC_Pose
+Animator --> UC_Keyframes
+Animator --> UC_PreviewAnim
+Animator --> UC_SaveAnim
+
+StoryArtist --> UC_Storyboard
+StoryArtist --> UC_Sections
+StoryArtist --> UC_Nodes
+
+SceneAnimator --> UC_Scene
+SceneAnimator --> UC_Place
+SceneAnimator --> UC_SceneTimeline
+SceneAnimator --> UC_Camera
+SceneAnimator --> UC_Playback
+SceneAnimator --> UC_Export
+
+UC_Draw .> UC_EditCurves : <<include>>
+UC_Rig .> UC_Parts : <<include>>
+UC_SaveAsset .> UC_Rig : <<include>>
+UC_LoadAsset .> UC_SaveAsset : <<depends on>>
+UC_Pose .> UC_LoadAsset : <<include>>
+UC_Keyframes .> UC_Pose : <<include>>
+UC_Sections .> UC_Storyboard : <<include>>
+UC_Nodes .> UC_Sections : <<include>>
+UC_Place .> UC_LoadAsset : <<include>>
+UC_SceneTimeline .> UC_Storyboard : <<depends on>>
+UC_Export .> UC_Playback : <<include>>
+
+note right of UC_Draw
+  Defining UX: drawing feels curve-first
+  (nodes/control points are not the primary
+  user-facing concept).
+end note
+
+note right of UC_Nodes
+  "Nodes" here are storyboard/section
+  nodes (planning/structure), not drawing
+  control points.
+end note
+
+@enduml

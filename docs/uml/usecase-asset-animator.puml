@@ -1,0 +1,33 @@
+@startuml
+left to right direction
+title Use Cases - Asset Animator (Characters & Objects)
+
+actor "Asset Animator" as Animator
+
+rectangle "Asset Animation" {
+  (Create / Open Project) as UC_Project
+  (Load Animatable Asset) as UC_LoadAsset
+  (Pose Asset) as UC_Pose
+  (Set Keyframes on Timeline) as UC_Keyframes
+  (Preview Asset Animation) as UC_PreviewAnim
+  (Save Animation / Poses) as UC_SaveAnim
+}
+
+Animator --> UC_Project
+Animator --> UC_LoadAsset
+Animator --> UC_Pose
+Animator --> UC_Keyframes
+Animator --> UC_PreviewAnim
+Animator --> UC_SaveAnim
+
+UC_Pose .> UC_LoadAsset : <<include>>
+UC_Keyframes .> UC_Pose : <<include>>
+UC_PreviewAnim .> UC_Keyframes : <<include>>
+
+note right of UC_LoadAsset
+  Uses an animatable asset created by the
+  Asset Designer (character or object),
+  with rig/deformers defined in creation.
+end note
+
+@enduml

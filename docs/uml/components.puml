@@ -6,19 +6,21 @@ skinparam componentStyle rectangle
 package "SVG Animation Software" {
   [App Shell / UI] as UI
 
-  package "1. Character Creation" {
+  package "1. Asset Creation (Characters & Objects)" {
     [Curve Drawing Tools] as Draw
     [Shape / Part Editor] as Parts
-    [Character Asset Builder] as CharBuilder
+    [Rig / Deformer Setup] as RigSetup
+    [Asset Builder] as AssetBuilder
   }
 
-  package "2. Character Animation" {
-    [Rig / Deformer] as Rig
-    [Timeline & Keyframes] as CharTimeline
-    [Pose / Motion Editor] as Motion
+  package "2. Asset Animation (Characters & Objects)" {
+    [Pose Editor] as Pose
+    [Timeline & Keyframes] as AnimTimeline
+    [Motion Preview] as Motion
   }
 
   package "3. Scene Animation" {
+    [Storyboard Editor] as Storyboard
     [Scene Composer] as Composer
     [Scene Timeline] as SceneTimeline
     [Camera / Playback] as Playback
@@ -33,18 +35,21 @@ package "SVG Animation Software" {
 }
 
 UI --> Draw
-UI --> Motion
+UI --> Pose
 UI --> Composer
+UI --> Storyboard
 
 Draw --> CurveEngine
 Parts --> SVGModel
-CharBuilder --> Store
+RigSetup --> SVGModel
+AssetBuilder --> Store
 CurveEngine --> SVGModel
 
-Rig --> SVGModel
-CharTimeline --> Rig
-Motion --> CharTimeline
+Pose --> SVGModel
+AnimTimeline --> Pose
+Motion --> AnimTimeline
 
+Storyboard --> Store
 Composer --> Store
 Composer --> SVGModel
 SceneTimeline --> Composer

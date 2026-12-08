@@ -1,28 +1,37 @@
 @startuml
-title SVG Animation Software - User Workflow
+title SVG Animation Software - User Workflow (Studio Roles)
 
+|Asset Designer|
 start
-
 :Create/open project;
 
-partition "1. Character Creation" {
-  :Draw character using curves;
+partition "1. Asset Creation (Characters & Objects)" {
+  :Draw asset using curves;
   :Adjust shape/stroke/fill;
-  :Group into parts (head, arm, etc.);
-  :Save character asset;
+  :Group into parts/layers;
+  :Define rig / deformers / pivots;
+  :Save animatable asset;
 }
 
-partition "2. Character Animation" {
-  :Select character asset;
-  :Define rig/deformers (optional);
+|Asset Animator|
+partition "2. Asset Animation (Characters & Objects)" {
+  :Select animatable asset;
+  :Pose asset (using rig/controls);
   :Set keyframes on timeline;
   :Preview motion;
   :Save animation/poses;
 }
 
-partition "3. Scene Animation" {
-  :Create scene;
-  :Place character(s) and objects;
+|Storyboard Artist|
+partition "3a. Storyboard" {
+  :Create scene/storyboard;
+  :Add/manage storyboard sections;
+  :Add nodes to each section;
+}
+
+|Scene Animator|
+partition "3b. Scene Animation" {
+  :Place animated asset(s) and objects;
   :Animate scene timeline (position/camera/layers);
   :Preview playback;
   :Export (SVG/frames/video TBD);

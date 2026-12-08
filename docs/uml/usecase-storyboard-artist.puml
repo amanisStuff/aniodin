@@ -1,0 +1,31 @@
+@startuml
+left to right direction
+title Use Cases - Storyboard Artist
+
+actor "Storyboard Artist" as StoryArtist
+
+rectangle "Scene Animation - Storyboard" {
+  (Create / Open Project) as UC_Project
+  (Create Scene) as UC_Scene
+  (Create Storyboard) as UC_Storyboard
+  (Add / Manage Storyboard Sections) as UC_Sections
+  (Add Nodes to Each Section) as UC_Nodes
+}
+
+StoryArtist --> UC_Project
+StoryArtist --> UC_Scene
+StoryArtist --> UC_Storyboard
+StoryArtist --> UC_Sections
+StoryArtist --> UC_Nodes
+
+UC_Storyboard .> UC_Scene : <<include>>
+UC_Sections .> UC_Storyboard : <<include>>
+UC_Nodes .> UC_Sections : <<include>>
+
+note right of UC_Nodes
+  "Nodes" here are storyboard/section
+  nodes (planning/structure), not drawing
+  control points.
+end note
+
+@enduml

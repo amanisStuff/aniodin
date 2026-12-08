@@ -8,9 +8,10 @@ class Project {
   +scenes
 }
 
-class CharacterAsset {
+class Asset {
   +id
   +name
+  +type (character/object/prop)
   +parts
   +rig
 }
@@ -41,8 +42,16 @@ class Style {
 }
 
 class Rig {
-  +bones/deformers
+  +pivots/joints
+  +deformers
+  +partHierarchy
 }
+
+note bottom of Rig
+  Defined during Asset Creation
+  (asset is animatable when saved).
+  Applies to characters and objects.
+end note
 
 class Timeline {
   +duration
@@ -64,26 +73,53 @@ class Keyframe {
 class Scene {
   +id
   +name
+  +storyboard
   +timeline
   +layers
 }
 
+class Storyboard {
+  +id
+  +sections
+}
+
+class StoryboardSection {
+  +id
+  +title/order
+  +notes
+  +nodes
+}
+
+class SectionNode {
+  +id
+  +label/type
+  +position/time
+}
+
+note bottom of SectionNode
+  Storyboard/section node (planning/structure),
+  not a drawing control point.
+end note
+
 class SceneLayer {
-  +characterRef
+  +assetRef
   +transform
   +visibility
 }
 
-Project "1" -- "*" CharacterAsset
+Project "1" -- "*" Asset
 Project "1" -- "*" Scene
-CharacterAsset "1" -- "*" Part
-CharacterAsset "1" -- "0..1" Rig
+Asset "1" -- "*" Part
+Asset "1" -- "0..1" Rig
 Part "1" -- "*" Curve
 Part "1" -- "0..1" Style
+Scene "1" -- "0..1" Storyboard
+Storyboard "1" -- "*" StoryboardSection
+StoryboardSection "1" -- "*" SectionNode
 Scene "1" -- "1" Timeline
 Timeline "1" -- "*" Track
 Track "1" -- "*" Keyframe
 Scene "1" -- "*" SceneLayer
-SceneLayer "*" --> "1" CharacterAsset
+SceneLayer "*" --> "1" Asset
 
 @enduml
