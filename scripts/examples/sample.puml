@@ -1,0 +1,7 @@
+﻿@startuml
+class Sample {
+  -name: String
+  -count: int
+  +compute(input: int): int
+}
+@enduml

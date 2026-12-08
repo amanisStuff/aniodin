@@ -49,6 +49,25 @@ Options:
 
 Exit codes: `0` = ok, `2` = threshold violation, `1` = error.
 
+## 3) `puml_check.py` — PlantUML (.puml) diagram checks
+
+Validates `.puml` files and returns numeric pass/fail results.
+
+Always-on checks (no external deps):
+- file readable and non-empty
+- contains `@startuml` and `@enduml`
+
+Optional render/syntax smoke test (established PlantUML validation):
+- provide `--plantuml-jar <path>` or set `PLANTUML_JAR`
+- runs `java -jar plantuml.jar -tsvg ...` per diagram and checks exit code/output
+
+```powershell
+python scripts/puml_check.py docs/uml --format table
+python scripts/puml_check.py docs/uml --plantuml-jar C:\tools\plantuml.jar --format table
+```
+
+Exit codes: `0` = all passed, `2` = one or more failures, `1` = error.
+
 ## Threshold config
 See `scripts/thresholds.default.json`. Each metric has `warn` and `fail` numeric upper limits.
 
@@ -57,4 +76,5 @@ See `scripts/thresholds.default.json`. Each metric has `warn` and `fail` numeric
 ```powershell
 python scripts/java_complexity.py scripts/examples/Sample.java --pretty
 python scripts/java_critic.py scripts/examples/Sample.java --pretty
+python scripts/puml_check.py scripts/examples --format table
 ```

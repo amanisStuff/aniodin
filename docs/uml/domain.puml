@@ -1,0 +1,89 @@
+@startuml
+title SVG Animation Software - Domain Model (Planning)
+
+class Project {
+  +id
+  +name
+  +assets
+  +scenes
+}
+
+class CharacterAsset {
+  +id
+  +name
+  +parts
+  +rig
+}
+
+class Part {
+  +id
+  +name
+  +curves
+  +style
+}
+
+class Curve {
+  +id
+  +points/segments
+  +closed
+}
+
+note right of Curve
+  User-facing concept is "curve".
+  Internal control points may exist
+  but are not the primary UX.
+end note
+
+class Style {
+  +stroke
+  +fill
+  +opacity
+}
+
+class Rig {
+  +bones/deformers
+}
+
+class Timeline {
+  +duration
+  +fps
+  +tracks
+}
+
+class Track {
+  +target
+  +keyframes
+}
+
+class Keyframe {
+  +time
+  +value
+  +easing
+}
+
+class Scene {
+  +id
+  +name
+  +timeline
+  +layers
+}
+
+class SceneLayer {
+  +characterRef
+  +transform
+  +visibility
+}
+
+Project "1" -- "*" CharacterAsset
+Project "1" -- "*" Scene
+CharacterAsset "1" -- "*" Part
+CharacterAsset "1" -- "0..1" Rig
+Part "1" -- "*" Curve
+Part "1" -- "0..1" Style
+Scene "1" -- "1" Timeline
+Timeline "1" -- "*" Track
+Track "1" -- "*" Keyframe
+Scene "1" -- "*" SceneLayer
+SceneLayer "*" --> "1" CharacterAsset
+
+@enduml

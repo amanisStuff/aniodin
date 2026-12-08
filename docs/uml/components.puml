@@ -1,0 +1,55 @@
+@startuml
+title SVG Animation Software - Component Overview
+
+skinparam componentStyle rectangle
+
+package "SVG Animation Software" {
+  [App Shell / UI] as UI
+
+  package "1. Character Creation" {
+    [Curve Drawing Tools] as Draw
+    [Shape / Part Editor] as Parts
+    [Character Asset Builder] as CharBuilder
+  }
+
+  package "2. Character Animation" {
+    [Rig / Deformer] as Rig
+    [Timeline & Keyframes] as CharTimeline
+    [Pose / Motion Editor] as Motion
+  }
+
+  package "3. Scene Animation" {
+    [Scene Composer] as Composer
+    [Scene Timeline] as SceneTimeline
+    [Camera / Playback] as Playback
+  }
+
+  package "Core" {
+    [SVG Document Model] as SVGModel
+    [Curve Engine] as CurveEngine
+    [Project / Asset Store] as Store
+    [Render / Export] as Export
+  }
+}
+
+UI --> Draw
+UI --> Motion
+UI --> Composer
+
+Draw --> CurveEngine
+Parts --> SVGModel
+CharBuilder --> Store
+CurveEngine --> SVGModel
+
+Rig --> SVGModel
+CharTimeline --> Rig
+Motion --> CharTimeline
+
+Composer --> Store
+Composer --> SVGModel
+SceneTimeline --> Composer
+Playback --> SceneTimeline
+Playback --> Export
+Export --> SVGModel
+
+@enduml
