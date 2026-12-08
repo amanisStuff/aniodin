@@ -1,0 +1,12 @@
+{
+  "lines_code": { "warn": 300, "fail": 600 },
+  "method_count": { "warn": 15, "fail": 30 },
+  "field_count": { "warn": 10, "fail": 20 },
+  "import_count": { "warn": 15, "fail": 30 },
+  "cyclomatic_total": { "warn": 30, "fail": 60 },
+  "cyclomatic_max_method": { "warn": 10, "fail": 20 },
+  "max_method_loc": { "warn": 40, "fail": 80 },
+  "avg_method_loc": { "warn": 20, "fail": 40 },
+  "max_nesting_depth": { "warn": 4, "fail": 6 },
+  "complexity_score": { "warn": 100, "fail": 200 }
+}
