@@ -1,0 +1,163 @@
+@startuml
+title SVG Animation Software - Domain Model (Planning)
+
+package "Project / Assets" {
+  class Project {
+    +id
+    +name
+    +assetLibrary
+    +scenes
+  }
+
+  class AssetLibrary {
+    +id
+    +assets
+  }
+
+  class Asset {
+    +id
+    +name
+    +type (character/object/prop)
+    +parts
+    +rig
+    +childAssets
+  }
+
+  class Part {
+    +id
+    +name
+    +shapes
+    +style
+  }
+
+  class Shape {
+    +id
+    +closed
+    +curves
+  }
+
+  class ShapeRelation {
+    +id
+    +type (clip/attach/...)
+  }
+
+  class Curve {
+    +id
+    +points/segments
+  }
+
+  class Style {
+    +stroke
+    +fill
+    +opacity
+  }
+
+  class Rig {
+    +pivots/joints
+    +curveDeformers
+    +partHierarchy
+  }
+}
+
+package "Animation" {
+  class Animation {
+    +id
+    +name
+    +snapshots
+    +transitions
+  }
+
+  class Snapshot {
+    +id
+    +name
+    +assetPose/curveValues
+  }
+
+  class Transition {
+    +id
+    +fromSnapshot
+    +toSnapshot
+    +duration
+    +easing/trigger
+  }
+}
+
+package "Scene / Storyboard" {
+  class Scene {
+    +id
+    +name
+    +storyboard
+    +snapshots/transitions
+    +layers
+  }
+
+  class Storyboard {
+    +id
+    +sections
+  }
+
+  class StoryboardSection {
+    +id
+    +title/order
+    +notes
+    +comments
+    +nodes
+  }
+
+  class SectionNode {
+    +id
+    +label/type
+    +position/time
+  }
+
+  class SceneLayer {
+    +assetRef
+    +transform
+    +visibility
+  }
+}
+
+Project "1" -- "1" AssetLibrary
+AssetLibrary "1" -- "*" Asset
+Project "1" -- "*" Scene
+Asset "1" o-- "*" Asset : composed of
+Asset "1" -- "*" Part
+Asset "1" -- "0..1" Rig
+Rig ..> Curve : uses curve-based controls
+Part "1" -- "*" Shape
+Shape "1" -- "1..*" Curve : connected curves form shape
+Shape "1" -- "*" ShapeRelation : from
+ShapeRelation "*" --> "1" Shape : to
+Part "1" -- "0..1" Style
+
+Asset "1" -- "*" Animation
+Animation "1" -- "*" Snapshot
+Animation "1" -- "*" Transition
+Transition "*" --> "1" Snapshot : from
+Transition "*" --> "1" Snapshot : to
+
+Scene "1" -- "0..1" Storyboard
+Storyboard "1" -- "*" StoryboardSection
+StoryboardSection "1" -- "*" SectionNode
+Scene "1" -- "*" SceneLayer
+SceneLayer "*" --> "1" Asset
+
+note right of Curve
+  User-facing concept is "curve".
+  Internal control points may exist
+  but are not the primary UX.
+end note
+
+note bottom of Rig
+  Defined during Asset Creation.
+  Rig uses the curve system
+  (curve-based deformers/controls).
+end note
+
+note bottom of SectionNode
+  Storyboard/section node
+  (planning/structure), not a
+  drawing control point.
+end note
+
+@enduml

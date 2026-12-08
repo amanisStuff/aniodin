@@ -60,3 +60,4 @@ temp/
 *_out.txt
 *_broken*.py
 _fix_*.py
+.opencode

@@ -6,18 +6,22 @@ start
 :Create/open project;
 
 partition "1. Asset Creation (Characters & Objects)" {
-  :Draw asset using curves;
+  :Draw curves/shapes;
   :Adjust shape/stroke/fill;
+  :Combine shapes into asset;
+  :Relate shapes (clip/attach/...);
   :Group into parts/layers;
-  :Define rig / deformers / pivots;
-  :Save animatable asset;
+  :Compose asset from sub-assets (optional);
+  :Define curve-based rig / deformers / pivots;
+  :Save animatable asset to asset library;
 }
 
 |Asset Animator|
 partition "2. Asset Animation (Characters & Objects)" {
   :Select animatable asset;
   :Pose asset (using rig/controls);
-  :Set keyframes on timeline;
+  :Create snapshots (states);
+  :Set transitions between snapshots;
   :Preview motion;
   :Save animation/poses;
 }
@@ -27,12 +31,13 @@ partition "3a. Storyboard" {
   :Create scene/storyboard;
   :Add/manage storyboard sections;
   :Add nodes to each section;
+  :Add notes/comments;
 }
 
 |Scene Animator|
 partition "3b. Scene Animation" {
   :Place animated asset(s) and objects;
-  :Animate scene timeline (position/camera/layers);
+  :Create scene snapshots / transitions (position/camera/layers);
   :Preview playback;
   :Export (SVG/frames/video TBD);
 }

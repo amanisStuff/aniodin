@@ -1,0 +1,50 @@
+@startuml
+title Sequence - Animate Arm Wave with Curve Rig Snapshots
+
+actor "Asset Animator" as Animator
+participant "Animation Editor" as Editor
+participant "Rig / Deformation Engine" as Rig
+participant "Curve Engine" as CurveEngine
+participant "Snapshot / Transition Engine" as SnapshotEngine
+participant "Playback / Preview Engine" as Preview
+
+Animator -> Editor: Open animatable asset
+Editor -> Rig: Load rig and curve-based controls
+Rig --> Editor: Arm control curve(s) available
+
+Animator -> Editor: Select arm control curve
+Animator -> Editor: Create/select Snapshot A ("arm down")
+Animator -> CurveEngine: Redraw/reshape arm curve (pose A)
+CurveEngine --> Editor: Updated curve geometry
+Editor -> Rig: Apply curve shape to rig control
+Editor -> SnapshotEngine: Save Snapshot A (curve pose A)
+SnapshotEngine --> Editor: Snapshot A stored
+
+Animator -> Editor: Create/select Snapshot B ("arm up")
+Animator -> CurveEngine: Redraw/reshape arm curve (pose B)
+CurveEngine --> Editor: Updated curve geometry
+Editor -> Rig: Apply curve shape to rig control
+Editor -> SnapshotEngine: Save Snapshot B (curve pose B)
+SnapshotEngine --> Editor: Snapshot B stored
+
+Animator -> Editor: Set transition (A -> B, duration/easing)
+Editor -> SnapshotEngine: Save transition
+
+Animator -> Editor: Preview
+Editor -> Preview: Play transition A -> B
+Preview -> SnapshotEngine: Read Snapshot A and B
+Preview -> CurveEngine: Interpolate curve shapes between snapshots
+CurveEngine --> Preview: Intermediate curve poses
+Preview -> Rig: Apply interpolated curve pose per frame
+Rig --> Preview: Deformed asset frame
+Preview --> Animator: Arm wave motion
+
+note over SnapshotEngine,CurveEngine
+  PowerPoint-inspired snapshots/states.
+  No complex playhead timeline.
+  Open decision: interpolation requires
+  compatible curve structure/topology
+  (or a defined curve-morphing rule).
+end note
+
+@enduml

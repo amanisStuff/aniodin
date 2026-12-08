@@ -6,9 +6,10 @@ actor "Asset Animator" as Animator
 
 rectangle "Asset Animation" {
   (Create / Open Project) as UC_Project
-  (Load Animatable Asset) as UC_LoadAsset
+  (Load Asset from Asset Library) as UC_LoadAsset
   (Pose Asset) as UC_Pose
-  (Set Keyframes on Timeline) as UC_Keyframes
+  (Create Snapshots) as UC_Snapshots
+  (Set Transitions between Snapshots) as UC_Transitions
   (Preview Asset Animation) as UC_PreviewAnim
   (Save Animation / Poses) as UC_SaveAnim
 }
@@ -16,13 +17,21 @@ rectangle "Asset Animation" {
 Animator --> UC_Project
 Animator --> UC_LoadAsset
 Animator --> UC_Pose
-Animator --> UC_Keyframes
+Animator --> UC_Snapshots
+Animator --> UC_Transitions
 Animator --> UC_PreviewAnim
 Animator --> UC_SaveAnim
 
 UC_Pose .> UC_LoadAsset : <<include>>
-UC_Keyframes .> UC_Pose : <<include>>
-UC_PreviewAnim .> UC_Keyframes : <<include>>
+UC_Snapshots .> UC_Pose : <<include>>
+UC_Transitions .> UC_Snapshots : <<include>>
+UC_PreviewAnim .> UC_Transitions : <<include>>
+
+note right of UC_Snapshots
+  PowerPoint-inspired snapshots
+  (states) with transitions
+  instead of a complex playhead timeline.
+end note
 
 note right of UC_LoadAsset
   Uses an animatable asset created by the

@@ -8,7 +8,7 @@ rectangle "Scene Animation - Composition & Export" {
   (Create / Open Project) as UC_Project
   (Open Scene / Storyboard) as UC_OpenScene
   (Place Animated Assets / Objects) as UC_Place
-  (Animate Scene Timeline) as UC_SceneTimeline
+  (Create Scene Snapshots / Transitions) as UC_SceneStates
   (Control Camera / Layers) as UC_Camera
   (Preview Playback) as UC_Playback
   (Export Animation) as UC_Export
@@ -17,14 +17,14 @@ rectangle "Scene Animation - Composition & Export" {
 SceneAnimator --> UC_Project
 SceneAnimator --> UC_OpenScene
 SceneAnimator --> UC_Place
-SceneAnimator --> UC_SceneTimeline
+SceneAnimator --> UC_SceneStates
 SceneAnimator --> UC_Camera
 SceneAnimator --> UC_Playback
 SceneAnimator --> UC_Export
 
 UC_Place .> UC_OpenScene : <<include>>
-UC_SceneTimeline .> UC_Place : <<include>>
-UC_Playback .> UC_SceneTimeline : <<include>>
+UC_SceneStates .> UC_Place : <<include>>
+UC_Playback .> UC_SceneStates : <<include>>
 UC_Export .> UC_Playback : <<include>>
 
 note right of UC_OpenScene

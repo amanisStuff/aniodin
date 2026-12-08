@@ -11,18 +11,22 @@ rectangle "SVG Animation Software" {
   (Create / Open Project) as UC_Project
 
   package "Asset Creation (Characters & Objects)" {
-    (Draw Asset with Curves) as UC_Draw
+    (Draw Curves / Shapes) as UC_Draw
     (Edit Curves / Shapes) as UC_EditCurves
     (Set Stroke / Fill Style) as UC_Style
+    (Combine Shapes into Asset) as UC_Combine
+    (Relate Shapes (clip/attach/...)) as UC_Relate
     (Organize Parts / Layers) as UC_Parts
-    (Define Rig / Deformers / Pivots) as UC_Rig
-    (Save Animatable Asset) as UC_SaveAsset
+    (Compose Asset from Sub-Assets) as UC_Compose
+    (Define Curve-Based Rig / Deformers / Pivots) as UC_Rig
+    (Save Asset to Asset Library) as UC_SaveAsset
   }
 
   package "Asset Animation (Characters & Objects)" {
-    (Load Animatable Asset) as UC_LoadAsset
+    (Load Asset from Asset Library) as UC_LoadAsset
     (Pose Asset) as UC_Pose
-    (Set Keyframes on Timeline) as UC_Keyframes
+    (Create Snapshots) as UC_Snapshots
+    (Set Transitions between Snapshots) as UC_Transitions
     (Preview Asset Animation) as UC_PreviewAnim
     (Save Animation / Poses) as UC_SaveAnim
   }
@@ -32,8 +36,9 @@ rectangle "SVG Animation Software" {
     (Create Storyboard) as UC_Storyboard
     (Add / Manage Storyboard Sections) as UC_Sections
     (Add Nodes to Each Section) as UC_Nodes
+    (Add Notes / Comments) as UC_Notes
     (Place Assets / Objects) as UC_Place
-    (Animate Scene Timeline) as UC_SceneTimeline
+    (Create Scene Snapshots / Transitions) as UC_SceneStates
     (Control Camera / Layers) as UC_Camera
     (Preview Playback) as UC_Playback
     (Export Animation) as UC_Export
@@ -48,37 +53,47 @@ SceneAnimator --> UC_Project
 Designer --> UC_Draw
 Designer --> UC_EditCurves
 Designer --> UC_Style
+Designer --> UC_Combine
+Designer --> UC_Relate
 Designer --> UC_Parts
+Designer --> UC_Compose
 Designer --> UC_Rig
 Designer --> UC_SaveAsset
 
 Animator --> UC_LoadAsset
 Animator --> UC_Pose
-Animator --> UC_Keyframes
+Animator --> UC_Snapshots
+Animator --> UC_Transitions
 Animator --> UC_PreviewAnim
 Animator --> UC_SaveAnim
 
 StoryArtist --> UC_Storyboard
 StoryArtist --> UC_Sections
 StoryArtist --> UC_Nodes
+StoryArtist --> UC_Notes
 
 SceneAnimator --> UC_Scene
 SceneAnimator --> UC_Place
-SceneAnimator --> UC_SceneTimeline
+SceneAnimator --> UC_SceneStates
 SceneAnimator --> UC_Camera
 SceneAnimator --> UC_Playback
 SceneAnimator --> UC_Export
 
 UC_Draw .> UC_EditCurves : <<include>>
+UC_Combine .> UC_Draw : <<include>>
+UC_Relate .> UC_Combine : <<include>>
 UC_Rig .> UC_Parts : <<include>>
 UC_SaveAsset .> UC_Rig : <<include>>
 UC_LoadAsset .> UC_SaveAsset : <<depends on>>
 UC_Pose .> UC_LoadAsset : <<include>>
-UC_Keyframes .> UC_Pose : <<include>>
+UC_Snapshots .> UC_Pose : <<include>>
+UC_Transitions .> UC_Snapshots : <<include>>
+UC_PreviewAnim .> UC_Transitions : <<include>>
 UC_Sections .> UC_Storyboard : <<include>>
 UC_Nodes .> UC_Sections : <<include>>
+UC_Notes .> UC_Sections : <<include>>
 UC_Place .> UC_LoadAsset : <<include>>
-UC_SceneTimeline .> UC_Storyboard : <<depends on>>
+UC_SceneStates .> UC_Storyboard : <<depends on>>
 UC_Export .> UC_Playback : <<include>>
 
 note right of UC_Draw

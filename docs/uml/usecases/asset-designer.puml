@@ -6,23 +6,31 @@ actor "Asset Designer\n(Character/Prop)" as Designer
 
 rectangle "Asset Creation" {
   (Create / Open Project) as UC_Project
-  (Draw Asset with Curves) as UC_Draw
+  (Draw Curves / Shapes) as UC_Draw
   (Edit Curves / Shapes) as UC_EditCurves
   (Set Stroke / Fill Style) as UC_Style
+  (Combine Shapes into Asset) as UC_Combine
+  (Relate Shapes (clip/attach/...)) as UC_Relate
   (Organize Parts / Layers) as UC_Parts
-  (Define Rig / Deformers / Pivots) as UC_Rig
-  (Save Animatable Asset) as UC_SaveAsset
+  (Compose Asset from Sub-Assets) as UC_Compose
+  (Define Curve-Based Rig / Deformers / Pivots) as UC_Rig
+  (Save Asset to Asset Library) as UC_SaveAsset
 }
 
 Designer --> UC_Project
 Designer --> UC_Draw
 Designer --> UC_EditCurves
 Designer --> UC_Style
+Designer --> UC_Combine
+Designer --> UC_Relate
 Designer --> UC_Parts
+Designer --> UC_Compose
 Designer --> UC_Rig
 Designer --> UC_SaveAsset
 
 UC_Draw .> UC_EditCurves : <<include>>
+UC_Combine .> UC_Draw : <<include>>
+UC_Relate .> UC_Combine : <<include>>
 UC_Rig .> UC_Parts : <<include>>
 UC_SaveAsset .> UC_Rig : <<include>>
 

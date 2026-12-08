@@ -1,0 +1,109 @@
+@startuml
+title SVG Animation Software - Component Diagram
+
+skinparam componentStyle rectangle
+
+package "App Shell" {
+  [Workspace Shell] as UI
+  [Left Toolbar] as Toolbar
+  [Canvas Workspace] as Canvas
+  [Snapshot Timeline Strip] as SnapshotStrip
+  [Layers Panel] as Layers
+  [Tool Options Panel] as ToolOptions
+  [Shape Library Panel] as ShapeLibrary
+  [Tool State / Commands] as Commands
+  [Undo / Redo History] as History
+}
+
+package "Editor Modules" {
+  [Asset Editor] as AssetEditor
+  [Animation Editor] as AnimationEditor
+  [Storyboard Editor] as StoryboardEditor
+  [Scene Editor] as SceneEditor
+}
+
+package "Core Services" {
+  [Curve Engine] as CurveEngine
+  [SVG Document Model] as SVGModel
+  [Rig / Deformation Engine] as RigEngine
+  [Snapshot / Transition Engine] as SnapshotEngine
+  [Playback / Preview Engine] as PlaybackEngine
+  [Render / Export Service] as RenderExport
+  [Project / Asset Library Store] as Store
+}
+
+UI --> Toolbar
+UI --> Canvas
+UI --> SnapshotStrip
+UI --> Layers
+UI --> ToolOptions
+UI --> ShapeLibrary
+UI --> Commands
+Commands --> History
+
+Toolbar --> Commands
+Canvas --> AssetEditor
+Canvas --> AnimationEditor
+Canvas --> SceneEditor
+SnapshotStrip --> SnapshotEngine
+SnapshotStrip --> PlaybackEngine
+Layers --> SVGModel
+ToolOptions --> Commands
+ShapeLibrary --> Store
+
+UI --> AssetEditor
+UI --> AnimationEditor
+UI --> StoryboardEditor
+UI --> SceneEditor
+
+AssetEditor --> CurveEngine
+AssetEditor --> SVGModel
+AssetEditor --> RigEngine
+AssetEditor --> Store
+
+AnimationEditor --> RigEngine
+AnimationEditor --> SnapshotEngine
+AnimationEditor --> PlaybackEngine
+AnimationEditor --> Store
+
+StoryboardEditor --> Store
+
+SceneEditor --> SVGModel
+SceneEditor --> SnapshotEngine
+SceneEditor --> PlaybackEngine
+SceneEditor --> Store
+
+RigEngine --> CurveEngine
+RigEngine --> SVGModel
+SnapshotEngine --> SVGModel
+PlaybackEngine --> SnapshotEngine
+RenderExport --> SVGModel
+RenderExport --> SnapshotEngine
+Store --> SVGModel
+
+note right of ShapeLibrary
+  Bottom-right panel:
+  basic geometric shapes
+  + custom shapes.
+end note
+
+note right of ToolOptions
+  Top-right panel.
+end note
+
+note right of Layers
+  Narrow strip beside canvas.
+end note
+
+note right of SnapshotStrip
+  Bottom bar over workspace:
+  snapshot timeline/strip
+  (PowerPoint-inspired).
+end note
+
+note bottom of SnapshotEngine
+  PowerPoint-inspired snapshots/states
+  with transitions (no complex playhead).
+end note
+
+@enduml

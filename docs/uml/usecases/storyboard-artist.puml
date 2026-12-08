@@ -10,6 +10,7 @@ rectangle "Scene Animation - Storyboard" {
   (Create Storyboard) as UC_Storyboard
   (Add / Manage Storyboard Sections) as UC_Sections
   (Add Nodes to Each Section) as UC_Nodes
+  (Add Notes / Comments) as UC_Notes
 }
 
 StoryArtist --> UC_Project
@@ -17,10 +18,12 @@ StoryArtist --> UC_Scene
 StoryArtist --> UC_Storyboard
 StoryArtist --> UC_Sections
 StoryArtist --> UC_Nodes
+StoryArtist --> UC_Notes
 
 UC_Storyboard .> UC_Scene : <<include>>
 UC_Sections .> UC_Storyboard : <<include>>
 UC_Nodes .> UC_Sections : <<include>>
+UC_Notes .> UC_Sections : <<include>>
 
 note right of UC_Nodes
   "Nodes" here are storyboard/section

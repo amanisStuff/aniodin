@@ -11,36 +11,52 @@ An SVG animation software split into 3 parts:
 
 ## Studio roles (separated)
 - **Asset Designer** (character/prop designer) — asset creation (curves, parts, style, rig/deformers/pivots, save animatable asset).
-- **Asset Animator** — asset animation (pose, keyframes, motion, preview).
+- **Asset Animator** — asset animation (pose, snapshots, transitions, motion, preview).
 - **Storyboard Artist** — storyboard/sections/nodes for scene planning.
-- **Scene Animator** — scene composition, placement, timeline/camera/layers, playback, export.
+- **Scene Animator** — scene composition, placement, snapshots/transitions/camera/layers, playback, export.
 
 ## Design principles
 - Curve-first UX: direct manipulation of curves; node/control-point editing is secondary/hidden.
 - SVG-native output/assets where practical.
 - Clear separation between the 3 parts (creation / character animation / scene animation).
+- Assets are reusable and composable: an asset can be composed of different sub-assets (characters/objects/props).
 - Numerical, deterministic tooling for code quality ("criticism" scripts).
 
+## UI layout (initial concept)
+Reference: `layout.svg` (1366x768 mock; colors are placeholders).
+
+- **Left toolbar** (full height): tool strip.
+- **Main canvas** (center): primary workspace.
+- **Bottom bar (over canvas/workspace)**: snapshot timeline/strip (PowerPoint-inspired snapshots).
+- **Narrow right strip (beside canvas)**: layers panel.
+- **Right-side top panel**: tool options.
+- **Right-side bottom panel**: shape library (basic geometric shapes + custom shapes).
+
 ## Suggested architecture (high level)
-- **Core / Model**: SVG document model, curve primitives, stroke/fill, layers/groups.
-- **Asset Creation**: curve drawing/editing tools, shapes, parts, rig/deformers/pivots, export to reusable animatable asset (character or object).
-- **Asset Animation**: pose existing rig/controls, timeline, keyframes, interpolation, motion preview/reuse (rig/controls defined in creation; animation consumes them).
-- **Scene Animation**: storyboard (sections + nodes), stage/camera, scene timeline, import/place animated assets, layering, playback/export.
+- **Core / Model**: SVG document model, curve primitives, connected curves forming shapes, stroke/fill, layers/groups, project asset library.
+- **Asset Creation**: curve drawing/editing tools, create shapes (connected curves), combine shapes into assets, relate shapes (e.g. clip/attach), parts/layers, curve-based rig/deformers/pivots, save to reusable animatable asset in the project asset library (character or object).
+- **Asset Animation**: pose existing rig/controls, create snapshots (PowerPoint-inspired states), define transitions, interpolation/preview/reuse (rig/controls defined in creation; animation consumes them). No complex playhead timeline.
+- **Scene Animation**: storyboard (sections + nodes + notes/comments), stage/camera, scene snapshots/transitions, import/place animated assets, layering, playback/export.
 - **Rendering/Export**: SVG/SMIL/CSS/frames/video pipeline (decision TBD).
 - **App Shell**: UI, tool state, project files, undo/redo.
 
 ## UML diagrams (PlantUML / `.puml`)
 Store diagrams as `.puml` files under `docs/uml/`.
 
+Structure:
+- `docs/uml/usecases/` — use case diagrams (per role + overview)
+- `docs/uml/system/` — system diagrams (components, domain, workflow)
+
 Planned diagrams:
-- `docs/uml/usecase.puml` — combined actor/use-case overview across all roles.
-- `docs/uml/usecase-asset-designer.puml` — Asset Designer use cases (character/object creation).
-- `docs/uml/usecase-asset-animator.puml` — Asset Animator use cases (character/object animation).
-- `docs/uml/usecase-storyboard-artist.puml` — Storyboard Artist use cases (storyboard).
-- `docs/uml/usecase-scene-animator.puml` — Scene Animator use cases (scene composition/export).
-- `docs/uml/components.puml` — high-level component split (creation/animation/scene/core).
-- `docs/uml/domain.puml` — core domain model (project, animatable asset, curve, timeline, keyframe, scene, storyboard).
-- `docs/uml/workflow.puml` — role-separated workflow across the 3 parts.
+- `docs/uml/usecases/overview.puml` — combined actor/use-case overview across all roles.
+- `docs/uml/usecases/asset-designer.puml` — Asset Designer use cases (character/object creation).
+- `docs/uml/usecases/asset-animator.puml` — Asset Animator use cases (character/object animation).
+- `docs/uml/usecases/storyboard-artist.puml` — Storyboard Artist use cases (storyboard).
+- `docs/uml/usecases/scene-animator.puml` — Scene Animator use cases (scene composition/export).
+- `docs/uml/system/components.puml` — subsystem/component split (app shell, editor modules, core services).
+- `docs/uml/system/domain.puml` — core domain model grouped by responsibility (project/assets, animation snapshots/transitions, scene/storyboard).
+- `docs/uml/system/workflow.puml` — role-separated workflow across the 3 parts.
+- `docs/uml/system/sequence-curve-rig-snapshot.puml` — sequence for curve-based rig animation (redraw arm curve in snapshots + transition interpolation).
 
 **Established "tests" for PlantUML:**
 - Render/syntax smoke test via PlantUML CLI (`java -jar plantuml.jar -tsvg ...` / `-checksyntax` when available). Common CI/pre-commit gate.
@@ -88,10 +104,26 @@ Observed signals (from `animathor/README.md`, `animathor/docs/ARCHITECTURE.md`, 
 - **Repo hygiene:** broken/scratch files in root (`app_broken_wave.py`, `_fix_panel.py`, test output files). Keep experiments in branches/scratch areas, not main paths.
 - **What to keep:** the curve-first drawing idea (sketch -> fitted Bezier/brushpath) is relevant to the new product vision and worth reusing as a concept, with simpler implementation.
 
+## Curve tracing (replicate from animathor)
+The animathor curve-tracing feel is a must-keep behavior (reference: `animathor/src/bezier.py`, `animathor/README.md`).
+
+Pipeline to replicate:
+1. **Capture sketch** — sample pointer movement while drawing (raw points).
+2. **Clean input** — drop near-duplicate points; smooth slightly (endpoint-preserving neighbor averaging, small iteration count) to reduce jitter.
+3. **Simplify** — Ramer–Douglas–Peucker (RDP) to reduce points while preserving shape (`simplify_epsilon`).
+4. **Fit cubic Beziers** — convert simplified sketch into cubic Bezier segments.
+   - Default/"fit" mode: least-squares fit control points per segment against smoothed samples for closer replication of the drawn stroke.
+   - Preserve segment endpoints as nodes; enforce smooth/symmetric internal joins.
+   - Support `max_points` limit by increasing epsilon, then subsampling if needed.
+   - Keep fallback modes available as needed (`catmull-rom` heuristic, `single` cubic fit).
+5. **Result** — a brushpath/path made of cubic Bezier segments (SVG-friendly), ready for rendering/editing/animation.
+
+New-version note: keep this tracing quality/feel, but implement it behind a clean interface (pure function/module, tested with numeric/visual cases) rather than copying animathor's surrounding architecture.
+
 ## Open decisions
 - Implementation stack (Java/JavaFX, web/Electron, etc.).
-- Animation model (SMIL, CSS animations, JS-driven, baked frames).
+- Animation model (SMIL, CSS animations, JS-driven, baked frames) and how snapshot/transition animations map to export.
 - How "curve-first, not nodes" maps to editing (Bezier under the hood, but hidden).
-- Character rigging approach (bones, mesh deformation, path morphing, pivots/groups) — **decision:** rig/deformers/pivots are defined in Character Creation; Character Animation poses/animates the rig.
+- Rigging approach (bones, mesh deformation, path morphing, pivots/groups) — **decision:** rig/deformers/pivots are defined in Asset Creation; Asset Animation poses/animates the rig. Rig must use the curve system (curve-based deformers/controls) to stay consistent with the curve-first product identity.
 - Storyboard node semantics (what a "node" on a storyboard section represents: beat, note, camera cue, attachment, etc.).
 - What to reuse conceptually from `animathor/` (curve fitting, SVG path model) vs. rebuild from scratch.
