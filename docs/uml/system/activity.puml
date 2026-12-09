@@ -35,7 +35,18 @@ partition "Asset Creation (Asset Designer)" {
     :Insert/reuse sub-assets from asset library;
   else (no)
   endif
-  :Define deformation controls (rig / deform box / polygon);
+  if (Build asset + rig in Doll mode?) then (yes)
+    :Pick torso/body template;
+    repeat
+      :Add joint (choose type: hinge/pivot/ball-socket/saddle/condyloid/gliding);
+      :Drag joint into place;
+      :Bind or draw part on joint;
+    repeat while (More joints/parts?) is (yes)
+    ->no;
+    :Preview doll rig deformation;
+  else (no)
+    :Define deformation controls (rig / deform box / polygon);
+  endif
   :Save animatable asset to asset library;
   if (Export asset library?) then (yes)
     :Export asset library;

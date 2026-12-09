@@ -13,7 +13,18 @@ partition "1. Asset Creation (Characters & Objects)" {
   :Relate shapes (clip/attach/...);
   :Group into parts/layers;
   :Compose asset from sub-assets (optional);
-  :Define deformation controls (curve-based rig / deform box / polygon);
+  if (Build asset + rig in Doll mode?) then (yes)
+    :Pick torso/body template;
+    repeat
+      :Add joint (choose anatomy type: hinge/pivot/ball-socket/saddle/condyloid/gliding);
+      :Drag joint into place;
+      :Bind or draw part on joint;
+    repeat while (More joints/parts?) is (yes)
+    ->no;
+    :Preview doll rig deformation;
+  else (no)
+    :Define deformation controls (curve-based rig / deform box / polygon);
+  endif
   :Save animatable asset to asset library;
 }
 

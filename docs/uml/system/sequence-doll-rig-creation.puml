@@ -1,0 +1,62 @@
+@startuml
+title Sequence - Doll Rig Mode (Asset + Rig Created Together)
+
+actor "Asset Designer" as Designer
+participant "Doll Rig Mode / Editor" as Editor
+participant "DollRigSession" as Session
+participant "DollTemplateLibrary" as Templates
+participant "Rig Model\n(RigDefinition + Joints)" as RigModel
+participant "Deformation Preview" as Preview
+participant "Asset Library" as Library
+
+Designer -> Editor: Switch to Doll Rig mode
+Editor -> Session: startSession()
+Session -> Templates: listTorsos()
+Templates --> Session: torso/body templates
+
+Designer -> Editor: Pick torso template
+Editor -> Session: pickTorso(template)
+Session -> RigModel: create draft RigDefinition from jointPresets
+Session -> Session: create draft Asset (torso/parts)
+Session -> Preview: show draft asset + joints
+Preview --> Designer: Doll base with joints
+
+loop for each part/joint
+  Designer -> Editor: Add joint on part
+  Editor -> Session: addJoint(part)
+  Designer -> Editor: Choose joint type
+  Editor -> Session: setJointType(joint, type)
+  note right of Session
+    Six anatomy types (Proko-style):
+    hinge / pivot / ball-socket /
+    saddle / condyloid / gliding.
+    Each maps to axes + limits.
+  end note
+  Session -> RigModel: add Joint(type, axes/limits, parent)
+  Designer -> Editor: Drag joint into place
+  Editor -> Session: moveJoint(joint, position)
+  Session -> RigModel: update joint position/hierarchy
+  Session -> Preview: re-solve deformation
+  Preview --> Designer: Updated pose preview
+  Designer -> Editor: Bind or draw part on joint
+  Editor -> Session: bindPart(part, joint)
+end
+
+Designer -> Editor: Preview doll rig
+Editor -> Session: previewPose()
+Session -> Preview: apply rig to draft asset
+Preview --> Designer: Deformed preview
+
+Designer -> Editor: Finalize
+Editor -> Session: finalize()
+Session -> Library: save Asset with attached Rig
+Library --> Editor: Animatable asset stored
+Editor --> Designer: Asset + rig ready
+
+note over Session, RigModel
+  Doll mode and draw-then-rig converge on
+  the same Asset + Rig model: joints are
+  authored once and shared by both paths.
+end note
+
+@enduml

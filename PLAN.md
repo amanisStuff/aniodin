@@ -37,6 +37,7 @@ Reference: `layout.svg` (1366x768 mock; colors are placeholders).
 ## Suggested architecture (high level)
 - **Core / Model**: SVG document model, curve primitives, connected curves forming shapes, stroke/fill, layers/groups, project asset library (import/export supported), shape library (basic geometric + custom shapes).
 - **Asset Creation**: freehand curve tool (sketch -> traced/interpolated Bezier), direct basic-shape tools (line/rectangle/polygon; no tracing), circle/ellipse (shape-library template and draw-tool option), create shapes, combine shapes into assets, relate shapes via a common ShapeRelation interface (e.g. clip/attach; plus TBD-named relations: shape follows shape at constant distance; shape follows a node on another shape at constant distance), parts/layers, deformation controls (curve-based rig, deform box, or deform polygon depending on asset), save to reusable animatable asset in the project asset library (character or object).
+- **Doll Rig mode (inside Asset Creation)**: simultaneous asset + rig authoring using doll-making logic. Start from a torso/body template, add joints to a part, drag joints into place, bind/draw parts around the joints, preview deformation, then finalize the draft into an animatable asset with its rig already attached. This is an alternative to drawing shapes first and rigging afterward; both paths produce the same Asset + Rig model.
 - **Asset Animation**: pose existing rig/controls, create snapshots (PowerPoint-inspired states), define transitions, interpolation/preview/reuse (rig/controls defined in creation; animation consumes them). No complex playhead timeline.
 - **Scene Animation**: storyboard (sections + nodes + notes/comments), stage/camera, scene snapshots/transitions, import/place animated assets, layering, playback/export.
 - **Rendering/Export**: SVG/SMIL/CSS/frames/video pipeline (decision TBD).
@@ -62,6 +63,7 @@ Planned diagrams:
 - `docs/uml/system/activity.puml` — end-to-end activity diagram (decisions/loops across asset creation, animation, storyboard, scene).
 - `docs/uml/system/sequence-shape-creation.puml` — sequence for shape creation paths (freehand curve tracing vs direct basic geometry; circle/ellipse as template or draw-tool option).
 - `docs/uml/system/sequence-curve-rig-snapshot.puml` — sequence for curve-based rig animation (redraw arm curve in snapshots + transition interpolation).
+- `docs/uml/system/sequence-doll-rig-creation.puml` — sequence for Doll Rig mode (pick torso, add/drag joints, bind parts, preview, finalize asset+rig).
 
 **Established "tests" for PlantUML:**
 - Render/syntax smoke test via PlantUML CLI (`java -jar plantuml.jar -tsvg ...` / `-checksyntax` when available). Common CI/pre-commit gate.
@@ -91,6 +93,7 @@ Metrics: `lines_total`, `lines_code`, `lines_comment`, `lines_blank`, `class_cou
 - Decide runtime/platform (desktop/web) and language stack.
 - Define SVG curve model and curve-first editing interactions.
 - Prototype character creation first, supporting freehand curve tracing, direct basic-shape tools, and circle/ellipse draw-tool options.
+- Prototype Doll Rig mode (pick torso, add/drag joints, bind parts) as the simultaneous asset+rig path.
 - Define file/project format.
 
 ## Phase 4: Accuracy / integration
@@ -134,5 +137,6 @@ New-version note: keep this tracing quality/feel, but implement it behind a clea
 - How "curve-first, not nodes" maps to editing (Bezier under the hood, but hidden).
 - Shape-relation transform semantics: origin/anchor defines pivot; clip is mask-only (no transform inheritance); attach/follow relations explicitly define position/rotation/scale behavior (keep/inherit/align/fixed-offset, local/world offset).
 - Deformation/rigging approach — **decision:** deformation controls are defined in Asset Creation; Asset Animation poses/animates them. Options depend on asset complexity: curve-based rig (complex/character), deform box or deform polygon (simple assets, e.g. grass). All deformers implement a common Deformer interface/contract. Curve-based rig must use the curve system to stay consistent with curve-first identity.
+- Rigging workflow — **decision:** two entry paths into the same Asset + Rig model: (a) draw shapes then define deformation controls; (b) **Doll Rig mode** that builds the asset and rig together. Doll mode starts from a torso/body template, supports adding joints to parts and dragging joints into place, then binds parts to joints and previews deformation before finalizing. Joint placement/hierarchy is authored once and shared by both paths.
 - Storyboard node semantics (what a "node" on a storyboard section represents: beat, note, camera cue, attachment, etc.).
 - What to reuse conceptually from `animathor/` (curve fitting, SVG path model) vs. rebuild from scratch.

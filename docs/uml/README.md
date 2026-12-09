@@ -22,6 +22,7 @@ python scripts/puml_check.py docs/uml --format table
   - `activity.puml` — end-to-end activity diagram (creation/animation/storyboard/scene)
   - `sequence-shape-creation.puml` — shape creation paths (freehand curve tracing vs direct basic geometry; circle/ellipse draw-tool option)
   - `sequence-curve-rig-snapshot.puml` — curve-rig snapshot/transition animation example
+  - `sequence-doll-rig-creation.puml` — Doll Rig mode (pick torso, add/drag joints, bind parts, finalize asset+rig)
 
 ## Notes
 - Drawing is curve-first (not node-first) in the product UX.
@@ -30,3 +31,5 @@ python scripts/puml_check.py docs/uml --format table
 - "Nodes" in storyboard diagrams mean storyboard/section nodes, not drawing control points.
 - Deformation controls are defined during Asset Creation: curve-based rig, deform box, or deform polygon (depending on asset complexity).
 - Assets can be characters or objects and may be composed of sub-assets.
+- Doll Rig mode builds the asset and rig together: pick a torso/body template, add joints, drag them into place, bind parts, then finalize. It produces the same Asset + Rig model as draw-then-rig.
+- Rig joints use six anatomy types (Proko-style): hinge, pivot, ball-socket, saddle, condyloid, gliding. Joint type drives allowed axes/limits and pose controls.

@@ -28,6 +28,33 @@ package "Project / Assets" {
     +saveCustom(shape)
   }
 
+  class DollTemplateLibrary {
+    -id
+    -templates
+    +listTorsos()
+    +getTemplate(id)
+  }
+
+  class DollTemplate {
+    -id
+    -name
+    -torso
+    -jointPresets
+    +instantiate()
+  }
+
+  class DollRigSession {
+    -draftAsset
+    -draftRig
+    -activeJoint
+    +pickTorso(template)
+    +addJoint(part)
+    +moveJoint(joint, position)
+    +bindPart(part, joint)
+    +previewPose()
+    +finalize()
+  }
+
   class Asset {
     -id
     -name
@@ -50,6 +77,16 @@ package "Project / Assets" {
     +apply()
   }
 
+  abstract class AnchorRelation {
+    -id
+    -sourceAnchor
+    -targetAnchor
+    -offsetMode (local/world)
+    -rotationPolicy
+    +apply()
+    #resolveTransform()
+  }
+
   class ClipRelation {
     -id
     -mode = mask/no-transform
@@ -57,33 +94,45 @@ package "Project / Assets" {
   }
 
   class AttachRelation {
-    -id
-    -sourceAnchor
-    -targetAnchor
     -inheritPosition
     -inheritRotation
     -inheritScale
-    +apply()
   }
 
   class FollowShapeRelation {
-    -id
     -distance
-    -offsetMode (local/world)
-    -rotationMode (keep/inherit/align/fixed-offset)
-    -sourceAnchor
-    -targetAnchor
-    +apply()
   }
 
   class FollowNodeRelation {
-    -id
     -targetNode
     -distance
-    -offsetMode (local/world)
-    -rotationMode (keep/inherit/align/fixed-offset)
-    -sourceAnchor
-    +apply()
+  }
+
+  interface RotationMode {
+    +apply(transform)
+  }
+
+  class KeepRotation {
+    +apply(transform)
+  }
+
+  class InheritRotation {
+    +apply(transform)
+  }
+
+  class AlignRotation {
+    +apply(transform)
+  }
+
+  class FixedOffset {
+    +apply(transform)
+  }
+
+  class ShapeGraph {
+    -relations
+    +addRelation(relation)
+    +removeRelation(relation)
+    +validate()
   }
 
   class Curve {
@@ -103,11 +152,48 @@ package "Project / Assets" {
   }
 
   class Rig {
-    -pivots/joints
-    -curveDeformers
-    -partHierarchy
+    -definition
+    -solver
     +apply()
     +getControls()
+  }
+
+  class RigDefinition {
+    -joints/pivots
+    -partHierarchy
+  }
+
+  class Joint {
+    -id
+    -position
+    -parent
+    -type
+    -axes/limits
+    -boundPart
+    +attach(child)
+    +move(position)
+    +applyMotion()
+  }
+
+  enum JointType {
+    HINGE
+    PIVOT
+    BALL_SOCKET
+    SADDLE
+    CONDYLOID
+    GLIDING
+  }
+
+  class RigSolver {
+    -curveDeformers
+    +solve()
+    +apply()
+  }
+
+  class CurveDeformer {
+    -curveRef
+    -weight
+    +apply()
   }
 
   class DeformBox {
@@ -128,6 +214,14 @@ package "Project / Assets" {
 }
 
 package "Animation" {
+  class AssetAnimation {
+    -id
+    -name
+    +addSnapshot(snapshot)
+    +addTransition(transition)
+    +play()
+  }
+
   class Snapshot {
     -id
     -name
@@ -171,33 +265,64 @@ package "Scene / Storyboard" {
     -transform
     -visibility
   }
+
+  class AssetRef {
+    -assetId
+    -libraryId
+    +resolve()
+  }
 }
 
 Project "1" *-- "1" AssetLibrary
 AssetLibrary "1" o-- "*" Asset
 Project "1" *-- "1" ShapeLibrary
 ShapeLibrary "1" o-- "*" Shape : custom/basic templates
+Project "1" *-- "1" DollTemplateLibrary
+DollTemplateLibrary "1" o-- "*" DollTemplate
 Project "1" *-- "*" Scene
 
 Asset "1" o-- "*" Asset : composed of
 Asset "1" *-- "*" Part
 Asset "1" o-- "0..1" Deformer
+Asset "1" *-- "0..1" AssetAnimation
+
+DollRigSession ..> DollTemplate : starts from
+DollRigSession ..> Asset : creates draft
+DollRigSession ..> Rig : creates rig
+DollRigSession o-- "0..1" Joint : active
+
 Deformer <|.. Rig
 Deformer <|.. DeformBox
 Deformer <|.. DeformPolygon
+Rig *-- RigDefinition
+Rig *-- RigSolver
+RigDefinition "1" *-- "*" Joint
+Joint "1" --> "1" JointType : type
+Joint "0..1" --> "0..1" Part : binds
+RigSolver o-- "*" CurveDeformer
+CurveDeformer ..> Curve : deforms
+
 Part "1" *-- "*" Shape
 Shape "1" *-- "1..*" Curve : connected curves form shape
-Shape "1" -- "*" ShapeRelation : from
-ShapeRelation "*" --> "1" Shape : to
-ShapeRelation <|.. ClipRelation
-ShapeRelation <|.. AttachRelation
-ShapeRelation <|.. FollowShapeRelation
-ShapeRelation <|.. FollowNodeRelation
 Part "1" o-- "0..1" Style
-Rig ..> Curve : uses curve-based controls
+Part "1" *-- "1" ShapeGraph
+ShapeGraph "1" o-- "*" Shape
+ShapeGraph "1" *-- "*" ShapeRelation
 
-Asset "1" *-- "*" Snapshot
-Asset "1" *-- "*" Transition
+ShapeRelation <|.. ClipRelation
+ShapeRelation <|.. AnchorRelation
+AnchorRelation <|-- AttachRelation
+AnchorRelation <|-- FollowShapeRelation
+AnchorRelation <|-- FollowNodeRelation
+ShapeRelation "*" --> "1" Shape : target
+AnchorRelation o-- RotationMode
+RotationMode <|.. KeepRotation
+RotationMode <|.. InheritRotation
+RotationMode <|.. AlignRotation
+RotationMode <|.. FixedOffset
+
+AssetAnimation "1" *-- "*" Snapshot
+AssetAnimation "1" *-- "*" Transition
 Transition "*" --> "1" Snapshot : from
 Transition "*" --> "1" Snapshot : to
 
@@ -205,7 +330,8 @@ Scene "1" o-- "0..1" Storyboard
 Storyboard "1" *-- "*" StoryboardSection
 StoryboardSection "1" *-- "*" SectionNode
 Scene "1" *-- "*" SceneLayer
-SceneLayer "*" --> "1" Asset
+SceneLayer "*" --> "1" AssetRef
+AssetRef ..> Asset : resolves
 
 note bottom of ShapeLibrary
   Basic geometric templates are placed as
@@ -224,6 +350,15 @@ end note
 note bottom of Rig
   Curve-based rig/deformers.
   Defined during Asset Creation.
+  Rig holds data + solver; math lives
+  in RigSolver/CurveDeformer.
+end note
+
+note bottom of AnchorRelation
+  Shared anchor/offset/rotation handling.
+  Attach/follow subclasses only resolve
+  what they follow. Rotation behavior is
+  delegated to RotationMode strategies.
 end note
 
 note bottom of FollowNodeRelation
@@ -236,6 +371,40 @@ note bottom of FollowNodeRelation
   clip=mask only, attach/follow can
   keep/inherit/align rotation.
   Origin/anchor defines pivot/reference.
+end note
+
+note bottom of ShapeGraph
+  Owns relation topology for a part.
+  Shapes no longer wire directly to every
+  relation type; the graph validates cycles
+  and resolves transforms.
+end note
+
+note bottom of AssetRef
+  Scenes reference assets by id/handle,
+  not by concrete Asset, so layers survive
+  asset edits and library reuse.
+end note
+
+note bottom of DollRigSession
+  Simultaneous asset + rig mode.
+  Pick torso -> add joints -> drag joints
+  into place -> bind parts -> preview ->
+  finalize into Asset + Rig.
+  Same Asset/Rig model as draw-then-rig.
+end note
+
+note bottom of JointType
+  Six anatomy joint types (Proko-style):
+  - HINGE (1 axis; elbow/knee)
+  - PIVOT (1 axis twist; neck, forearm)
+  - BALL_SOCKET (3 axes; shoulder/hip)
+  - SADDLE (2 axes; thumb)
+  - CONDYLOID (2 axes; wrist, knuckles)
+  - GLIDING (translation; carpals/tarsals)
+
+  Type drives allowed axes/limits and
+  the pose controls offered in Doll mode.
 end note
 
 @enduml

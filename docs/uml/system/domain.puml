@@ -20,6 +20,24 @@ package "Project / Assets" {
     +customShapes
   }
 
+  class DollTemplateLibrary {
+    +id
+    +templates
+  }
+
+  class DollTemplate {
+    +id
+    +name
+    +torso
+    +jointPresets
+  }
+
+  class DollRigSession {
+    +draftAsset
+    +draftRig
+    +activeJoint
+  }
+
   class Asset {
     +id
     +name
@@ -93,6 +111,24 @@ package "Project / Assets" {
     +partHierarchy
   }
 
+  class Joint {
+    +id
+    +position
+    +parent
+    +type
+    +axes/limits
+    +boundPart
+  }
+
+  enum JointType {
+    HINGE
+    PIVOT
+    BALL_SOCKET
+    SADDLE
+    CONDYLOID
+    GLIDING
+  }
+
   class DeformBox {
     +position
     +scale
@@ -158,6 +194,8 @@ package "Scene / Storyboard" {
 Project "1" -- "1" AssetLibrary
 AssetLibrary "1" -- "*" Asset
 Project "1" -- "1" ShapeLibrary
+Project "1" -- "1" DollTemplateLibrary
+DollTemplateLibrary "1" -- "*" DollTemplate
 Project "1" -- "*" Scene
 Asset "1" o-- "*" Asset : composed of
 Asset "1" -- "*" Part
@@ -166,6 +204,13 @@ Deformer <|-- Rig
 Deformer <|-- DeformBox
 Deformer <|-- DeformPolygon
 Rig ..> Curve : uses curve-based controls
+Rig "1" -- "*" Joint
+Joint --> JointType : type
+Joint -- "0..1" Part : binds
+DollRigSession ..> DollTemplate : starts from
+DollRigSession ..> Asset : creates draft
+DollRigSession ..> Rig : creates rig
+DollRigSession -- "0..1" Joint : active
 Part "1" -- "*" Shape
 Shape "1" -- "1..*" Curve : connected curves form shape
 Shape "1" -- "*" ShapeRelation : from
@@ -230,6 +275,22 @@ note bottom of SectionNode
   Storyboard/section node
   (planning/structure), not a
   drawing control point.
+end note
+
+note bottom of DollRigSession
+  Simultaneous asset + rig mode (doll logic):
+  pick torso -> add joints -> drag joints
+  into place -> bind parts -> preview ->
+  finalize into Asset + Rig.
+  Same Asset/Rig model as draw-then-rig.
+end note
+
+note bottom of JointType
+  Six anatomy joint types (Proko-style):
+  hinge, pivot, ball-socket, saddle,
+  condyloid, gliding.
+  Type drives allowed axes/limits and
+  the pose controls offered in Doll mode.
 end note
 
 @enduml

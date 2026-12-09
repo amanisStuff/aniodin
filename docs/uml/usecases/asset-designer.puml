@@ -18,6 +18,13 @@ rectangle "Asset Creation" {
   (Organize Parts / Layers) as UC_Parts
   (Compose Asset from Sub-Assets) as UC_Compose
   (Define Deformation Controls - Rig/Deform Box/Polygon) as UC_Rig
+  (Build Asset + Rig in Doll Mode) as UC_DollRig
+  (Pick Torso / Body Template) as UC_PickTorso
+  (Add Joints) as UC_AddJoints
+  (Drag Joints into Place) as UC_MoveJoints
+  (Choose Joint Type - 6 anatomy types) as UC_JointType
+  (Bind Parts to Joints) as UC_BindParts
+  (Preview Doll Rig) as UC_PreviewDoll
   (Save Asset to Asset Library) as UC_SaveAsset
   (Save Custom Shape to Shape Library) as UC_SaveShape
   (Export Asset Library) as UC_ExportLib
@@ -36,6 +43,7 @@ Designer --> UC_Relate
 Designer --> UC_Parts
 Designer --> UC_Compose
 Designer --> UC_Rig
+Designer --> UC_DollRig
 Designer --> UC_SaveAsset
 Designer --> UC_SaveShape
 Designer --> UC_ExportLib
@@ -48,6 +56,14 @@ UC_Combine .> UC_DrawBasic : <<include>>
 UC_Combine .> UC_DrawEllipse : <<include>>
 UC_Relate .> UC_Combine : <<include>>
 UC_Rig .> UC_Parts : <<include>>
+UC_DollRig .> UC_PickTorso : <<include>>
+UC_DollRig .> UC_AddJoints : <<include>>
+UC_DollRig .> UC_MoveJoints : <<include>>
+UC_DollRig .> UC_BindParts : <<include>>
+UC_DollRig .> UC_PreviewDoll : <<include>>
+UC_AddJoints .> UC_JointType : <<include>>
+UC_DollRig .> UC_Parts : <<include>>
+UC_DollRig .> UC_Rig : <<alternative path>>
 UC_SaveAsset .> UC_Rig : <<include>>
 UC_ExportLib .> UC_SaveAsset : <<depends on>>
 
@@ -64,6 +80,22 @@ end note
 note right of UC_DrawEllipse
   Available as a shape-library template
   and as an option within the draw tool.
+end note
+
+note right of UC_DollRig
+  Simultaneous asset + rig creation:
+  pick torso -> add joints -> drag joints
+  into place -> bind parts -> preview.
+  Produces the same Asset + Rig model
+  as draw-then-rig.
+end note
+
+note right of UC_JointType
+  Six anatomy joint types (Proko-style):
+  hinge, pivot, ball-socket, saddle,
+  condyloid, gliding.
+  Type drives allowed axes/limits and
+  pose controls.
 end note
 
 @enduml
