@@ -25,7 +25,9 @@ public class ShapeLibrary {
     private Shape cloneShape(Shape s, String newId) {
         Shape n = new Shape(newId);
         n.setClosed(s.isClosed());
-        for (Curve c : s.getCurves()) n.addCurve(new Curve(c.getId()));
+        n.setStyle(s.getStyle());
+        n.setTransform(s.getTransform());
+        for (Curve c : s.getCurves()) n.addCurve(c.copy(c.getId() + "-copy"));
         return n;
     }
 }

@@ -4,10 +4,12 @@ import svgstudio.editing.EditorSession;
 import svgstudio.project.*;
 import svgstudio.animation.*;
 import svgstudio.scene.*;
+import java.nio.file.*;
+import java.util.*;
 
 public class DemoMain {
-    public static void main(String[] args) {
-        System.out.println("== SVG Animation Software demo (UML-aligned skeleton) ==");
+    public static void main(String[] args) throws Exception {
+        System.out.println("== SVG Animation Software demo (UML-aligned, real SVG) ==");
         Project project = new Project("p1", "Demo Project");
         EditorSession session = new EditorSession(project);
         seedShapeLibrary(project);
@@ -16,14 +18,24 @@ public class DemoMain {
         addAnimation(character);
         Scene scene = buildScene(project, character);
         runUndoRedoDemo(session, character);
-        System.out.println("Scene export: " + scene.export());
+
+        String svg = scene.export(project.getAssetLibrary());
+        Path out = Paths.get("out", "scene.svg");
+        Files.createDirectories(out.getParent());
+        Files.write(out, svg.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        System.out.println("SVG written: " + out.toAbsolutePath());
+        System.out.println("SVG has <path>: " + svg.contains("<path"));
+        System.out.println("SVG has clipPath: " + svg.contains("clipPath"));
+        System.out.println("SVG has scene/layers: " + (svg.contains("id=\"scene-") && svg.contains("id=\"layers\"")));
         System.out.println("Animation snapshots: " + character.getAnimation().getSnapshots().size());
         System.out.println("OK");
     }
 
     private static void seedShapeLibrary(Project project) {
         Shape rect = new Shape("rect-template");
-        rect.addCurve(new Curve("rect-outline"));
+        rect.addCurve(GeometryFactory.rectangle("rect-outline", 0, 0, 40, 20)); // direct parametric, no tracing
+        rect.setStyle(style("#444", "none", 1.5));
         project.getShapeLibrary().addBasicShape(rect);
         System.out.println("Shape library basic shape: " + project.getShapeLibrary().insert("rect-template").getId());
     }
@@ -44,21 +56,36 @@ public class DemoMain {
         Joint elbow = builder.addJoint(arm);
         builder.setJointType(elbow, JointType.HINGE);
         builder.moveJoint(elbow, 10, 60);
+
+        // Freehand arm curve traced from sketch points (curve-first tracing pipeline)
+        List<Point> sketch = new ArrayList<>();
+        for (int i = 0; i <= 20; i++) {
+            double t = i / 20.0;
+            sketch.add(new Point(60 + 10 * Math.sin(t * Math.PI), 80 + t * 90 + 2 * Math.cos(t * 6)));
+        }
+        Curve tracedArm = CurveTracer.traceToCurve("arm-curve", sketch, 2.0, 12);
         Shape armShape = new Shape("arm-shape");
-        armShape.addCurve(new Curve("arm-curve"));
+        armShape.addCurve(tracedArm);
+        armShape.setStyle(style("#1f6feb", "none", 3.0));
         arm.addShape(armShape);
         builder.bindTarget(armShape, shoulder); // rig moves shape; shape relations compose only
         builder.previewPose();
         Asset character = builder.build();
         project.getAssetLibrary().addAsset(character);
         System.out.println("Built asset: " + character.getName() + " parts=" + character.getParts().size());
+        System.out.println("Traced arm segments: " + tracedArm.getSegments().size());
         return character;
     }
 
     private static void addFaceComposition(Asset character) {
         Part face = new Part("face", "Face");
-        Shape eye = new Shape("eye"); eye.addCurve(new Curve("eye-c"));
-        Shape pupil = new Shape("pupil"); pupil.addCurve(new Curve("pupil-c"));
+        Shape eye = new Shape("eye");
+        eye.addCurve(GeometryFactory.ellipse("eye-c", 120, 60, 18, 12)); // direct parametric
+        eye.setStyle(style("#222", "#fff", 1.5));
+        Shape pupil = new Shape("pupil");
+        pupil.addCurve(GeometryFactory.circle("pupil-c", 124, 62, 5)); // direct parametric
+        pupil.setStyle(style("#111", "#111", 1.0));
+
         ShapeComposition comp = new ShapeComposition();
         comp.addShape(eye); comp.addShape(pupil);
         comp.addRelation(new ClipRelation(pupil, eye)); // pupil clipped by eye (shape relation)
@@ -67,7 +94,8 @@ public class DemoMain {
         face.setComposition(comp); face.addShape(eye); face.addShape(pupil);
         character.addPart(face);
         CompositionResult composed = comp.compose();
-        System.out.println("Composed paths: " + composed.getPaths());
+        System.out.println("Composed paths: " + composed.getPaths().size());
+        System.out.println("Composition has clip relation: " + composed.toSvgFragment("  ").contains("clipPath"));
         System.out.println("Composition valid: " + comp.validate());
     }
 
@@ -95,7 +123,6 @@ public class DemoMain {
 
     private static void runUndoRedoDemo(EditorSession session, Asset character) {
         Rig rig = (Rig) character.getDeformer();
-        // elbow was added after 2 presets + shoulder => joint-4, but find by scanning for HINGE joint named joint-*
         Joint elbow = null;
         for (Joint j : rig.getDefinition().getJoints()) {
             if (j.getType() == JointType.HINGE && j.getId().startsWith("joint-")) { elbow = j; break; }
@@ -108,5 +135,9 @@ public class DemoMain {
         System.out.println("Elbow after undo: " + elbow.getX() + "," + elbow.getY());
         session.redo();
         System.out.println("Elbow after redo: " + elbow.getX() + "," + elbow.getY());
+    }
+
+    private static Style style(String stroke, String fill, double width) {
+        Style s = new Style(); s.setStroke(stroke); s.setFill(fill); s.setStrokeWidth(width); return s;
     }
 }

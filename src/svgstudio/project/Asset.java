@@ -38,7 +38,17 @@ public class Asset {
     public svgstudio.animation.AssetAnimation getAnimation() { return animation; }
     public void setAnimation(svgstudio.animation.AssetAnimation animation) { this.animation = animation; }
 
-    public void saveToLibrary() {
-        // handled by AssetLibrary in this planning implementation
+    public void saveToLibrary() { /* handled by AssetLibrary */ }
+
+    public String toSvgFragment(String indent) {
+        String pad = indent == null ? "" : indent;
+        StringBuilder sb = new StringBuilder();
+        sb.append(pad).append("<g id=\"asset-").append(esc(id)).append("\" data-name=\"").append(esc(name))
+                .append("\" data-type=\"").append(esc(type)).append("\">\n");
+        for (Asset child : childAssets) sb.append(child.toSvgFragment(pad + "  "));
+        for (Part p : parts) sb.append(p.toSvgFragment(pad + "  "));
+        sb.append(pad).append("</g>\n");
+        return sb.toString();
     }
+    private static String esc(String s){ return s==null?"":s.replace("&","&amp;").replace("\"","&quot;").replace("<","&lt;").replace(">","&gt;"); }
 }

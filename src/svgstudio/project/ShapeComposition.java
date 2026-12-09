@@ -16,7 +16,6 @@ public class ShapeComposition {
     public void addRelation(ShapeRelation relation) { relations.add(relation); }
 
     public boolean validate() {
-        // basic validation: relations must reference known shapes
         for (ShapeRelation r : relations) {
             if (r.getTarget() == null) return false;
         }
@@ -24,21 +23,18 @@ public class ShapeComposition {
     }
 
     public CompositionResult compose() {
-        // Non-destructive: compute a derived result from source shapes + relations.
         CompositionResult result = new CompositionResult();
         List<Shape> ordered = new ArrayList<>(orderedShapes);
-        // apply layer/order relations by sorting
-        for (ShapeRelation r : relations) {
-            if (r instanceof LayerRelation) {
-                // order value is advisory; stable sort by declared order
-            }
-        }
-        ordered.sort(Comparator.comparingInt(s -> orderOf(s)));
+        ordered.sort(Comparator.comparingInt(this::orderOf));
         for (Shape s : ordered) {
-            result.addPath("path(" + s.getId() + ")");
+            result.addPath(s.toPathD());
         }
-        // boolean/clip relations are represented as metadata in this planning implementation
-        for (ShapeRelation r : relations) { r.compose(); }
+        // record relation metadata for SVG export (clip/mask/boolean as defs/use)
+        for (ShapeRelation r : relations) {
+            r.compose();
+            result.addRelation(r);
+        }
+        result.setOrderedShapes(ordered);
         return result;
     }
 
