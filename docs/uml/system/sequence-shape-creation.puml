@@ -1,49 +1,78 @@
 @startuml
-title Sequence - Shape Creation (Curve-First)
+title Sequence - Shape Creation (Tracing vs Direct Geometry)
 
 actor "Asset Designer" as Designer
 participant "Canvas Workspace" as Canvas
 participant "Tool State / Commands" as Commands
+participant "Shape Tools" as ShapeTools
 participant "Curve Engine" as CurveEngine
 participant "SVG Document Model" as Model
 participant "Layers Panel" as Layers
 
-Designer -> Canvas: Press/drag pointer (draw sketch)
-Canvas -> Commands: Begin draw interaction
-Commands -> CurveEngine: Capture raw sketch points
+Designer -> Canvas: Choose creation tool
+Canvas -> Commands: Set active tool
 
-loop While dragging
-  Designer -> Canvas: Move pointer
-  Canvas -> CurveEngine: Append sampled points
-  CurveEngine --> Canvas: Live sketch preview
+alt Freehand curve tool
+  Designer -> Canvas: Press/drag pointer (draw sketch)
+  Canvas -> Commands: Begin draw interaction
+  Commands -> CurveEngine: Capture raw sketch points
+
+  loop While dragging
+    Designer -> Canvas: Move pointer
+    Canvas -> CurveEngine: Append sampled points
+    CurveEngine --> Canvas: Live sketch preview
+  end
+
+  Designer -> Canvas: Release pointer
+  Canvas -> Commands: End draw interaction
+  Commands -> CurveEngine: Trace sketch to curve
+  note right of CurveEngine
+    1. Remove near-duplicate points
+    2. Smooth jitter (light averaging)
+    3. Simplify (RDP, epsilon)
+    4. Fit cubic Bezier segments
+       (least-squares, smooth joins)
+    5. Enforce max_points if needed
+  end note
+  CurveEngine --> Commands: Cubic Bezier curve/segments
+  Commands -> Model: Add curve to document
+
+else Basic geometric tool (line/rectangle/polygon)
+  Designer -> Canvas: Drag / set dimensions
+  Canvas -> Commands: Update shape parameters
+  Commands -> ShapeTools: Build geometry directly
+  note right of ShapeTools
+    Parametric geometry only.
+    No sketch capture, smoothing,
+    simplification, or curve fitting.
+  end note
+  ShapeTools --> Commands: Basic shape geometry
+  Commands -> Model: Add basic shape to document
+
+else Circle / ellipse
+  Designer -> Canvas: Choose library template or draw-tool option
+  alt Insert template
+    Designer -> Canvas: Drag template onto canvas
+    Canvas -> Commands: Instantiate circle/ellipse
+  else Use draw-tool option
+    Designer -> Canvas: Select circle/ellipse option, then drag center/bounds
+    Canvas -> Commands: Set radius/radii
+  end
+  Commands -> ShapeTools: Build analytic circle/ellipse
+  ShapeTools --> Commands: Circle/ellipse geometry
+  Commands -> Model: Add circle/ellipse to document
 end
-
-Designer -> Canvas: Release pointer
-Canvas -> Commands: End draw interaction
-Commands -> CurveEngine: Trace sketch to curve
-note right of CurveEngine
-  1. Remove near-duplicate points
-  2. Smooth jitter (light averaging)
-  3. Simplify (RDP, epsilon)
-  4. Fit cubic Bezier segments
-     (least-squares, smooth joins)
-  5. Enforce max_points if needed
-end note
-CurveEngine --> Commands: Cubic Bezier curve/segments
-
-Commands -> Model: Add curve to document
-Model --> Commands: Curve stored
 
 alt Connect to existing curve/shape
   Designer -> Canvas: Start/end near existing curve
   Commands -> Model: Join/connect curves
   Model --> Commands: Connected curves form shape
-else New standalone curve
-  Commands -> Model: Create shape from curve(s)
+else New standalone shape
+  Commands -> Model: Create shape from new geometry
 end
 
 Model --> Layers: Update layers/shapes
 Layers --> Designer: Show updated shape/layer
-Canvas --> Designer: Render traced curve/shape
+Canvas --> Designer: Render created shape
 
 @enduml

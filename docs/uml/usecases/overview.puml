@@ -13,7 +13,9 @@ rectangle "SVG Animation Software" {
   package "Asset Creation (Characters & Objects)" {
     (Import Asset Library) as UC_ImportLib
     (Insert Shape from Shape Library) as UC_InsertShape
-    (Draw Curves / Shapes) as UC_Draw
+    (Draw Freehand Curves - traced) as UC_DrawCurve
+    (Draw Basic Geometric Shapes - direct) as UC_DrawBasic
+    (Draw Circle / Ellipse - draw-tool option) as UC_DrawEllipse
     (Edit Curves / Shapes) as UC_EditCurves
     (Set Stroke / Fill Style) as UC_Style
     (Combine Shapes into Asset) as UC_Combine
@@ -56,7 +58,9 @@ SceneAnimator --> UC_Project
 
 Designer --> UC_ImportLib
 Designer --> UC_InsertShape
-Designer --> UC_Draw
+Designer --> UC_DrawCurve
+Designer --> UC_DrawBasic
+Designer --> UC_DrawEllipse
 Designer --> UC_EditCurves
 Designer --> UC_Style
 Designer --> UC_Combine
@@ -87,8 +91,12 @@ SceneAnimator --> UC_Camera
 SceneAnimator --> UC_Playback
 SceneAnimator --> UC_Export
 
-UC_Draw .> UC_EditCurves : <<include>>
-UC_Combine .> UC_Draw : <<include>>
+UC_DrawCurve .> UC_EditCurves : <<include>>
+UC_DrawBasic .> UC_EditCurves : <<include>>
+UC_DrawEllipse .> UC_EditCurves : <<include>>
+UC_Combine .> UC_DrawCurve : <<include>>
+UC_Combine .> UC_DrawBasic : <<include>>
+UC_Combine .> UC_DrawEllipse : <<include>>
 UC_Relate .> UC_Combine : <<include>>
 UC_Rig .> UC_Parts : <<include>>
 UC_SaveAsset .> UC_Rig : <<include>>
@@ -105,10 +113,19 @@ UC_Place .> UC_LoadAsset : <<include>>
 UC_SceneStates .> UC_Storyboard : <<depends on>>
 UC_Export .> UC_Playback : <<include>>
 
-note right of UC_Draw
-  Defining UX: drawing feels curve-first
-  (nodes/control points are not the primary
-  user-facing concept).
+note right of UC_DrawCurve
+  Freehand sketch is traced/fitted
+  into cubic Bezier curves.
+end note
+
+note right of UC_DrawBasic
+  Direct parametric drawing.
+  No tracing, smoothing, or fitting.
+end note
+
+note right of UC_DrawEllipse
+  Available as a shape-library template
+  and as an option within the draw tool.
 end note
 
 note right of UC_Nodes

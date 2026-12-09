@@ -6,7 +6,8 @@ start
 :Create/open project;
 
 partition "1. Asset Creation (Characters & Objects)" {
-  :Draw curves/shapes;
+  :Draw freehand curves (traced) or basic shapes (direct);
+  :Insert from shape library or choose circle/ellipse draw-tool option;
   :Adjust shape/stroke/fill;
   :Combine shapes into asset;
   :Relate shapes (clip/attach/...);

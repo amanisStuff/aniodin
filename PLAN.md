@@ -17,6 +17,8 @@ An SVG animation software split into 3 parts:
 
 ## Design principles
 - Curve-first UX: direct manipulation of curves; node/control-point editing is secondary/hidden.
+- Tracing is for freehand curves only. Basic geometric shapes (line/rectangle/polygon) are direct parametric geometry, not traced/interpolated.
+- Circle and ellipse are both shape-library templates and options within the draw tool.
 - SVG-native output/assets where practical.
 - Clear separation between the 3 parts (creation / character animation / scene animation).
 - Assets are reusable and composable: an asset can be composed of different sub-assets (characters/objects/props).
@@ -30,11 +32,11 @@ Reference: `layout.svg` (1366x768 mock; colors are placeholders).
 - **Bottom bar (over canvas/workspace)**: snapshot timeline/strip (PowerPoint-inspired snapshots).
 - **Narrow right strip (beside canvas)**: layers panel.
 - **Right-side top panel**: tool options.
-- **Right-side bottom panel**: shape library (basic geometric shapes + custom shapes).
+- **Right-side bottom panel**: shape library (basic geometric shapes + custom shapes; circle/ellipse are also draw-tool options).
 
 ## Suggested architecture (high level)
 - **Core / Model**: SVG document model, curve primitives, connected curves forming shapes, stroke/fill, layers/groups, project asset library (import/export supported), shape library (basic geometric + custom shapes).
-- **Asset Creation**: curve drawing/editing tools, create shapes (connected curves), combine shapes into assets, relate shapes via a common ShapeRelation interface (e.g. clip/attach; plus TBD-named relations: shape follows shape at constant distance; shape follows a node on another shape at constant distance), parts/layers, deformation controls (curve-based rig, deform box, or deform polygon depending on asset), save to reusable animatable asset in the project asset library (character or object).
+- **Asset Creation**: freehand curve tool (sketch -> traced/interpolated Bezier), direct basic-shape tools (line/rectangle/polygon; no tracing), circle/ellipse (shape-library template and draw-tool option), create shapes, combine shapes into assets, relate shapes via a common ShapeRelation interface (e.g. clip/attach; plus TBD-named relations: shape follows shape at constant distance; shape follows a node on another shape at constant distance), parts/layers, deformation controls (curve-based rig, deform box, or deform polygon depending on asset), save to reusable animatable asset in the project asset library (character or object).
 - **Asset Animation**: pose existing rig/controls, create snapshots (PowerPoint-inspired states), define transitions, interpolation/preview/reuse (rig/controls defined in creation; animation consumes them). No complex playhead timeline.
 - **Scene Animation**: storyboard (sections + nodes + notes/comments), stage/camera, scene snapshots/transitions, import/place animated assets, layering, playback/export.
 - **Rendering/Export**: SVG/SMIL/CSS/frames/video pipeline (decision TBD).
@@ -58,7 +60,7 @@ Planned diagrams:
 - `docs/uml/system/class-diagram.puml` — planning class diagram (attributes/relations/method stubs).
 - `docs/uml/system/workflow.puml` — role-separated workflow across the 3 parts.
 - `docs/uml/system/activity.puml` — end-to-end activity diagram (decisions/loops across asset creation, animation, storyboard, scene).
-- `docs/uml/system/sequence-shape-creation.puml` — sequence for curve-first shape creation (sketch capture -> trace -> connected curves form shape).
+- `docs/uml/system/sequence-shape-creation.puml` — sequence for shape creation paths (freehand curve tracing vs direct basic geometry; circle/ellipse as template or draw-tool option).
 - `docs/uml/system/sequence-curve-rig-snapshot.puml` — sequence for curve-based rig animation (redraw arm curve in snapshots + transition interpolation).
 
 **Established "tests" for PlantUML:**
@@ -88,7 +90,7 @@ Metrics: `lines_total`, `lines_code`, `lines_comment`, `lines_blank`, `class_cou
 ## Phase 3: Product prototyping
 - Decide runtime/platform (desktop/web) and language stack.
 - Define SVG curve model and curve-first editing interactions.
-- Prototype character creation (curve drawing) first.
+- Prototype character creation first, supporting freehand curve tracing, direct basic-shape tools, and circle/ellipse draw-tool options.
 - Define file/project format.
 
 ## Phase 4: Accuracy / integration
@@ -105,10 +107,12 @@ Observed signals (from `animathor/README.md`, `animathor/docs/ARCHITECTURE.md`, 
 - **Architecture drift:** docs claimed clean MVC boundaries, but code had leaky imports and migration debt. Keep boundaries real and enforceable.
 - **Vocabulary/refactor overhead:** large rename/ubiquitous-language effort (many big docs) while core interaction bugs remained. Stabilize core behavior first; name things consistently but avoid process-heavy churn.
 - **Repo hygiene:** broken/scratch files in root (`app_broken_wave.py`, `_fix_panel.py`, test output files). Keep experiments in branches/scratch areas, not main paths.
-- **What to keep:** the curve-first drawing idea (sketch -> fitted Bezier/brushpath) is relevant to the new product vision and worth reusing as a concept, with simpler implementation.
+- **What to keep:** the curve-first drawing idea (sketch -> fitted Bezier/brushpath) for the freehand curve tool; do not route basic geometric shapes through tracing.
 
-## Curve tracing (replicate from animathor)
+## Curve tracing (freehand curve tool; replicate from animathor)
 The animathor curve-tracing feel is a must-keep behavior (reference: `animathor/src/bezier.py`, `animathor/README.md`).
+
+This pipeline applies to the freehand curve tool only. Basic geometric shapes (line/rectangle/polygon) are created directly from tool parameters; circle/ellipse use analytic geometry. No smoothing/simplification/fitting is applied to those shapes.
 
 Pipeline to replicate:
 1. **Capture sketch** — sample pointer movement while drawing (raw points).
@@ -125,6 +129,7 @@ New-version note: keep this tracing quality/feel, but implement it behind a clea
 
 ## Open decisions
 - Implementation stack (Java/JavaFX, web/Electron, etc.).
+- Shape creation modes — **decision:** freehand curve tool traces/interpolates sketches into Bezier curves; basic geometric shapes (line/rectangle/polygon) are drawn directly (no tracing); circle/ellipse are both shape-library templates and draw-tool options. Custom shape-library items may still be curve-derived.
 - Animation model (SMIL, CSS animations, JS-driven, baked frames) and how snapshot/transition animations map to export.
 - How "curve-first, not nodes" maps to editing (Bezier under the hood, but hidden).
 - Shape-relation transform semantics: origin/anchor defines pivot; clip is mask-only (no transform inheritance); attach/follow relations explicitly define position/rotation/scale behavior (keep/inherit/align/fixed-offset, local/world offset).

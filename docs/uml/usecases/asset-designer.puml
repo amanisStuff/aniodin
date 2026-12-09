@@ -8,7 +8,9 @@ rectangle "Asset Creation" {
   (Create / Open Project) as UC_Project
   (Import Asset Library) as UC_ImportLib
   (Insert Shape from Shape Library) as UC_InsertShape
-  (Draw Curves / Shapes) as UC_Draw
+  (Draw Freehand Curves - traced) as UC_DrawCurve
+  (Draw Basic Geometric Shapes - direct) as UC_DrawBasic
+  (Draw Circle / Ellipse - draw-tool option) as UC_DrawEllipse
   (Edit Curves / Shapes) as UC_EditCurves
   (Set Stroke / Fill Style) as UC_Style
   (Combine Shapes into Asset) as UC_Combine
@@ -24,7 +26,9 @@ rectangle "Asset Creation" {
 Designer --> UC_Project
 Designer --> UC_ImportLib
 Designer --> UC_InsertShape
-Designer --> UC_Draw
+Designer --> UC_DrawCurve
+Designer --> UC_DrawBasic
+Designer --> UC_DrawEllipse
 Designer --> UC_EditCurves
 Designer --> UC_Style
 Designer --> UC_Combine
@@ -36,16 +40,30 @@ Designer --> UC_SaveAsset
 Designer --> UC_SaveShape
 Designer --> UC_ExportLib
 
-UC_Draw .> UC_EditCurves : <<include>>
-UC_Combine .> UC_Draw : <<include>>
+UC_DrawCurve .> UC_EditCurves : <<include>>
+UC_DrawBasic .> UC_EditCurves : <<include>>
+UC_DrawEllipse .> UC_EditCurves : <<include>>
+UC_Combine .> UC_DrawCurve : <<include>>
+UC_Combine .> UC_DrawBasic : <<include>>
+UC_Combine .> UC_DrawEllipse : <<include>>
 UC_Relate .> UC_Combine : <<include>>
 UC_Rig .> UC_Parts : <<include>>
 UC_SaveAsset .> UC_Rig : <<include>>
 UC_ExportLib .> UC_SaveAsset : <<depends on>>
 
-note right of UC_Draw
-  Defining UX: drawing feels curve-first.
-  Applies to characters and objects/props.
+note right of UC_DrawCurve
+  Freehand sketch is traced/fitted
+  into cubic Bezier curves.
+end note
+
+note right of UC_DrawBasic
+  Direct parametric drawing.
+  No tracing, smoothing, or fitting.
+end note
+
+note right of UC_DrawEllipse
+  Available as a shape-library template
+  and as an option within the draw tool.
 end note
 
 @enduml

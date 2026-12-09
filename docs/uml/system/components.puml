@@ -1,4 +1,5 @@
 @startuml
+left to right direction
 title SVG Animation Software - Component Diagram
 
 skinparam componentStyle rectangle
@@ -17,6 +18,7 @@ package "App Shell" {
 
 package "Editor Modules" {
   [Asset Editor] as AssetEditor
+  [Basic Shape Tools] as BasicShapeTools
   [Animation Editor] as AnimationEditor
   [Storyboard Editor] as StoryboardEditor
   [Scene Editor] as SceneEditor
@@ -24,6 +26,7 @@ package "Editor Modules" {
 
 package "Core Services" {
   [Curve Engine] as CurveEngine
+  [Geometry Engine] as GeometryEngine
   [SVG Document Model] as SVGModel
   [Rig / Deformation Engine] as RigEngine
   [Snapshot / Transition Engine] as SnapshotEngine
@@ -42,6 +45,7 @@ UI --> Commands
 Commands --> History
 
 Toolbar --> Commands
+Toolbar --> BasicShapeTools
 Canvas --> AssetEditor
 Canvas --> AnimationEditor
 Canvas --> SceneEditor
@@ -50,13 +54,18 @@ SnapshotStrip --> PlaybackEngine
 Layers --> SVGModel
 ToolOptions --> Commands
 ShapeLibrary --> Store
+ShapeLibrary --> GeometryEngine : instantiate template
+BasicShapeTools --> Commands
+BasicShapeTools --> GeometryEngine
 
 UI --> AssetEditor
 UI --> AnimationEditor
 UI --> StoryboardEditor
 UI --> SceneEditor
 
+AssetEditor --> BasicShapeTools
 AssetEditor --> CurveEngine
+AssetEditor --> GeometryEngine
 AssetEditor --> SVGModel
 AssetEditor --> RigEngine
 AssetEditor --> Store
@@ -73,6 +82,7 @@ SceneEditor --> SnapshotEngine
 SceneEditor --> PlaybackEngine
 SceneEditor --> Store
 
+GeometryEngine --> SVGModel
 RigEngine --> CurveEngine
 RigEngine --> SVGModel
 SnapshotEngine --> SVGModel
@@ -85,6 +95,21 @@ note right of ShapeLibrary
   Bottom-right panel:
   basic geometric shapes
   + custom shapes.
+  Circle/ellipse are also
+  draw-tool options.
+end note
+
+note right of BasicShapeTools
+  Direct tools: line, rectangle,
+  polygon.
+  Circle/ellipse are options
+  within the draw tool.
+  No sketch tracing.
+end note
+
+note right of GeometryEngine
+  Parametric/analytic geometry.
+  No sketch tracing.
 end note
 
 note right of ToolOptions

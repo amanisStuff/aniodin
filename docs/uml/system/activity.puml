@@ -10,8 +10,17 @@ partition "Asset Creation (Asset Designer)" {
     :Import asset library;
   else (no)
   endif
-  :Draw curves (curve-first);
-  :Curves form shapes;
+  :Choose shape creation path (freehand curve / basic shape / circle-ellipse);
+  if (Freehand curve?) then (yes)
+    :Sketch and trace to Bezier curve;
+  else (no)
+    if (Circle/ellipse?) then (yes)
+      :Insert template or choose circle/ellipse draw-tool option;
+    else (no)
+      :Create basic geometry directly (no tracing);
+    endif
+  endif
+  :Curves/geometry form shapes;
   repeat
     :Edit/adjust shape or style;
     :Combine shapes into asset;
@@ -26,7 +35,7 @@ partition "Asset Creation (Asset Designer)" {
     :Insert/reuse sub-assets from asset library;
   else (no)
   endif
-  :Define curve-based rig / deformers / pivots;
+  :Define deformation controls (rig / deform box / polygon);
   :Save animatable asset to asset library;
   if (Export asset library?) then (yes)
     :Export asset library;

@@ -20,6 +20,14 @@ package "Project / Assets" {
     +exportLibrary(target)
   }
 
+  class ShapeLibrary {
+    -id
+    -basicShapes
+    -customShapes
+    +insert(template)
+    +saveCustom(shape)
+  }
+
   class Asset {
     -id
     -name
@@ -198,6 +206,14 @@ Storyboard "1" *-- "*" StoryboardSection
 StoryboardSection "1" *-- "*" SectionNode
 Scene "1" *-- "*" SceneLayer
 SceneLayer "*" --> "1" Asset
+
+note bottom of ShapeLibrary
+  Basic geometric templates are placed as
+  direct parametric geometry
+  (line/rectangle/polygon).
+  Freehand shapes use the curve tool.
+  Circle/ellipse are options in the draw tool.
+end note
 
 note right of Curve
   User-facing concept is "curve".
