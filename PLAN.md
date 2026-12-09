@@ -36,12 +36,29 @@ Reference: `layout.svg` (1366x768 mock; colors are placeholders).
 
 ## Suggested architecture (high level)
 - **Core / Model**: SVG document model, curve primitives, connected curves forming shapes, stroke/fill, layers/groups, project asset library (import/export supported), shape library (basic geometric + custom shapes).
-- **Asset Creation**: freehand curve tool (sketch -> traced/interpolated Bezier), direct basic-shape tools (line/rectangle/polygon; no tracing), circle/ellipse (shape-library template and draw-tool option), create shapes, combine shapes into assets, relate shapes via a common ShapeRelation interface (e.g. clip/attach; plus TBD-named relations: shape follows shape at constant distance; shape follows a node on another shape at constant distance), parts/layers, deformation controls (curve-based rig, deform box, or deform polygon depending on asset), save to reusable animatable asset in the project asset library (character or object).
-- **Doll Rig mode (inside Asset Creation)**: simultaneous asset + rig authoring using doll-making logic. Start from a torso/body template, add joints to a part, drag joints into place, bind/draw parts around the joints, preview deformation, then finalize the draft into an animatable asset with its rig already attached. This is an alternative to drawing shapes first and rigging afterward; both paths produce the same Asset + Rig model.
+- **Asset Creation**: freehand curve tool (sketch -> traced/interpolated Bezier), direct basic-shape tools (line/rectangle/polygon; no tracing), circle/ellipse (shape-library template and draw-tool option), create shapes, compose shapes non-destructively via a common ShapeRelation interface (clip/mask, layer/order, boolean union/difference/intersect/exclude) keeping sources editable, parts/layers, deformation controls (curve-based rig, deform box, or deform polygon depending on asset) where the rig owns all parent-child transforms, save to reusable animatable asset in the project asset library (character or object).
+- **Doll Rig mode (inside Asset Creation)**: simultaneous asset + rig authoring using doll-making logic. Start from a torso/body template, add joints to a part, drag joints into place, bind/draw parts and shapes around the joints, preview deformation, then finalize the draft into an animatable asset with its rig already attached. This is an alternative to drawing shapes first and rigging afterward; both paths produce the same Asset + Rig model.
 - **Asset Animation**: pose existing rig/controls, create snapshots (PowerPoint-inspired states), define transitions, interpolation/preview/reuse (rig/controls defined in creation; animation consumes them). No complex playhead timeline.
 - **Scene Animation**: storyboard (sections + nodes + notes/comments), stage/camera, scene snapshots/transitions, import/place animated assets, layering, playback/export.
 - **Rendering/Export**: SVG/SMIL/CSS/frames/video pipeline (decision TBD).
-- **App Shell**: UI, tool state, project files, undo/redo.
+- **App Shell**: UI, tool state, project files, undo/redo (action history).
+
+## Applied design patterns
+Chosen where they reduce coupling or make editing behavior testable — not applied wholesale.
+
+- **Builder** — `DollRigBuilder` assembles the draft Asset + Rig; `build()` returns the finished pair, keeping assembly out of the domain model.
+- **Command + CommandHistory** — editor-wide action history (not the snapshot/timeline). Every user edit is a `Command` (`execute`/`undo`, optional `mergeWith` for drag coalescing). `EditorSession` dispatches to `CommandHistory` (undo/redo stacks; `begin/endTransaction` groups steps into one undo). Doll-rig edits are `RigCommand`s (`Add/Move/SetJointType/BindTarget`); the same mechanism applies to shape/composition/scene edits. `Snapshot` remains a Memento for animation states, separate from undo.
+- **Strategy + Factory Method** — `JointMotion` is implemented by the six anatomy joint behaviors; `JointMotionFactory` maps `JointType` to a strategy, avoiding a switch/if ladder in pose code.
+- **Observer** — `RigChangeListener` lets preview/inspector react to rig changes without the builder knowing about UI panels.
+- **Memento** — `Snapshot.capture()/restore()` stores and restores poses; `AssetAnimation` acts as caretaker.
+- **Composite** — the Asset → sub-assets/parts/shapes tree is handled uniformly.
+- **Mediator** — `ShapeComposition` owns shape order and composition relations, so shapes do not reference each other directly.
+- **Facade** — `Project` fronts libraries, scenes, and document lifecycle.
+- **Data-driven operations** — boolean ops use a `BooleanOp` enum instead of four near-identical classes; joint behavior still uses Strategy because it carries real per-type math.
+
+Deliberately not added yet: Abstract Factory, Visitor, and Decorator. They would add indirection before a second concrete use case exists.
+
+Patterns are marked with UML stereotypes (`<<Builder>>`, `<<Command>>`, `<<Strategy>>`, `<<Observer>>`, `<<Memento>>`, etc.) in `docs/uml/system/class-diagram.puml`.
 
 ## UML diagrams (PlantUML / `.puml`)
 Store diagrams as `.puml` files under `docs/uml/`.
@@ -94,6 +111,7 @@ Metrics: `lines_total`, `lines_code`, `lines_comment`, `lines_blank`, `class_cou
 - Define SVG curve model and curve-first editing interactions.
 - Prototype character creation first, supporting freehand curve tracing, direct basic-shape tools, and circle/ellipse draw-tool options.
 - Prototype Doll Rig mode (pick torso, add/drag joints, bind parts) as the simultaneous asset+rig path.
+- Prototype non-destructive shape composition (clip/layer/boolean) and confirm source-editability plus live recompute.
 - Define file/project format.
 
 ## Phase 4: Accuracy / integration
@@ -135,7 +153,7 @@ New-version note: keep this tracing quality/feel, but implement it behind a clea
 - Shape creation modes — **decision:** freehand curve tool traces/interpolates sketches into Bezier curves; basic geometric shapes (line/rectangle/polygon) are drawn directly (no tracing); circle/ellipse are both shape-library templates and draw-tool options. Custom shape-library items may still be curve-derived.
 - Animation model (SMIL, CSS animations, JS-driven, baked frames) and how snapshot/transition animations map to export.
 - How "curve-first, not nodes" maps to editing (Bezier under the hood, but hidden).
-- Shape-relation transform semantics: origin/anchor defines pivot; clip is mask-only (no transform inheritance); attach/follow relations explicitly define position/rotation/scale behavior (keep/inherit/align/fixed-offset, local/world offset).
+- Asset relations — **decision:** two disjoint families. **Rig relations** own every parent-child transform (joint hierarchy + joint bindings to parts/shapes). **Shape relations** are non-destructive composition only: clip/mask, layer/order, and boolean union/difference/intersect/exclude. Shape relations never move shapes; sources stay editable and composed results are derived. Example: the pupil is clipped by the eye (shape relation) while the face rig moves the pupil via a joint binding. Evaluation order is rig solve → shape composition (clip/boolean/layer) → scene layer → render.
 - Deformation/rigging approach — **decision:** deformation controls are defined in Asset Creation; Asset Animation poses/animates them. Options depend on asset complexity: curve-based rig (complex/character), deform box or deform polygon (simple assets, e.g. grass). All deformers implement a common Deformer interface/contract. Curve-based rig must use the curve system to stay consistent with curve-first identity.
 - Rigging workflow — **decision:** two entry paths into the same Asset + Rig model: (a) draw shapes then define deformation controls; (b) **Doll Rig mode** that builds the asset and rig together. Doll mode starts from a torso/body template, supports adding joints to parts and dragging joints into place, then binds parts to joints and previews deformation before finalizing. Joint placement/hierarchy is authored once and shared by both paths.
 - Storyboard node semantics (what a "node" on a storyboard section represents: beat, note, camera cue, attachment, etc.).

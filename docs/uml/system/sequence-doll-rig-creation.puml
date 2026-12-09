@@ -3,7 +3,9 @@ title Sequence - Doll Rig Mode (Asset + Rig Created Together)
 
 actor "Asset Designer" as Designer
 participant "Doll Rig Mode / Editor" as Editor
-participant "DollRigSession" as Session
+participant "DollRigBuilder" as Session
+participant "EditorSession" as EditorSession
+participant "CommandHistory" as History
 participant "DollTemplateLibrary" as Templates
 participant "Rig Model\n(RigDefinition + Joints)" as RigModel
 participant "Deformation Preview" as Preview
@@ -24,8 +26,12 @@ Preview --> Designer: Doll base with joints
 loop for each part/joint
   Designer -> Editor: Add joint on part
   Editor -> Session: addJoint(part)
+  Session -> EditorSession: dispatch(AddJointCommand)
+  EditorSession -> History: push(cmd)  ' execute + clear redo
   Designer -> Editor: Choose joint type
   Editor -> Session: setJointType(joint, type)
+  Session -> EditorSession: dispatch(SetJointTypeCommand)
+  EditorSession -> History: push(cmd)
   note right of Session
     Six anatomy types (Proko-style):
     hinge / pivot / ball-socket /
@@ -35,11 +41,15 @@ loop for each part/joint
   Session -> RigModel: add Joint(type, axes/limits, parent)
   Designer -> Editor: Drag joint into place
   Editor -> Session: moveJoint(joint, position)
+  Session -> EditorSession: dispatch(MoveJointCommand)
+  EditorSession -> History: push(cmd)  ' may mergeWith(prev)
   Session -> RigModel: update joint position/hierarchy
   Session -> Preview: re-solve deformation
   Preview --> Designer: Updated pose preview
-  Designer -> Editor: Bind or draw part on joint
-  Editor -> Session: bindPart(part, joint)
+  Designer -> Editor: Bind or draw part/shape on joint
+  Editor -> Session: bindTarget(target, joint)
+  Session -> EditorSession: dispatch(BindTargetCommand)
+  EditorSession -> History: push(cmd)
 end
 
 Designer -> Editor: Preview doll rig
@@ -48,15 +58,19 @@ Session -> Preview: apply rig to draft asset
 Preview --> Designer: Deformed preview
 
 Designer -> Editor: Finalize
-Editor -> Session: finalize()
+Editor -> Session: build()
 Session -> Library: save Asset with attached Rig
 Library --> Editor: Animatable asset stored
 Editor --> Designer: Asset + rig ready
 
-note over Session, RigModel
-  Doll mode and draw-then-rig converge on
-  the same Asset + Rig model: joints are
-  authored once and shared by both paths.
+note over Session, History
+  Builder + Command: each doll-mode edit is a
+  Command pushed via EditorSession to
+  CommandHistory (action history, not timeline).
+  push() executes + clears redo; undo/redo move
+  commands between stacks. Drag moves may merge.
+  begin/endTransaction() groups a gesture.
+  DeformationPreview observes rig changes.
 end note
 
 @enduml

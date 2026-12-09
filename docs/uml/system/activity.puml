@@ -24,8 +24,8 @@ partition "Asset Creation (Asset Designer)" {
   repeat
     :Edit/adjust shape or style;
     :Combine shapes into asset;
-    if (Relate shapes?) then (yes)
-      :Apply relation (clip/attach/...);
+    if (Compose shapes?) then (yes)
+      :Apply composition relation (clip/layer/boolean, non-destructive);
     else (no)
     endif
   repeat while (More shapes/edits?) is (yes)

@@ -10,7 +10,7 @@ partition "1. Asset Creation (Characters & Objects)" {
   :Insert from shape library or choose circle/ellipse draw-tool option;
   :Adjust shape/stroke/fill;
   :Combine shapes into asset;
-  :Relate shapes (clip/attach/...);
+  :Compose shapes (clip/layer/boolean, non-destructive);
   :Group into parts/layers;
   :Compose asset from sub-assets (optional);
   if (Build asset + rig in Doll mode?) then (yes)

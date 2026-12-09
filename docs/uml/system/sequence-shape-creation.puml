@@ -71,6 +71,14 @@ else New standalone shape
   Commands -> Model: Create shape from new geometry
 end
 
+alt Compose shapes (non-destructive)
+  Designer -> Canvas: Choose clip / layer / boolean (union, difference, ...)
+  Canvas -> Commands: Add shape relation
+  Commands -> Model: Store relation; keep source shapes
+  Model -> Model: Recompute composition
+  Model --> Layers: Update composed result
+end
+
 Model --> Layers: Update layers/shapes
 Layers --> Designer: Show updated shape/layer
 Canvas --> Designer: Render created shape

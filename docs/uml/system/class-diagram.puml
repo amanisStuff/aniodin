@@ -4,7 +4,7 @@ title SVG Animation Software - Class Diagram (Planning)
 skinparam classAttributeIconSize 0
 
 package "Project / Assets" {
-  class Project {
+  class Project <<Facade>> {
     -id
     -name
     +open()
@@ -43,19 +43,36 @@ package "Project / Assets" {
     +instantiate()
   }
 
-  class DollRigSession {
+  interface AssetBuilder {
+    +pickTorso(template)
+    +addJoint(part)
+    +moveJoint(joint, position)
+    +bindTarget(target, joint)
+    +build()
+  }
+
+  class DollRigBuilder <<Builder>> {
     -draftAsset
     -draftRig
     -activeJoint
     +pickTorso(template)
     +addJoint(part)
     +moveJoint(joint, position)
-    +bindPart(part, joint)
+    +bindTarget(target, joint)
     +previewPose()
-    +finalize()
+    +build()
   }
 
-  class Asset {
+  interface RigChangeListener <<Observer>> {
+    +onRigChanged(event)
+  }
+
+  class DeformationPreview {
+    +onRigChanged(event)
+    +render()
+  }
+
+  class Asset <<Composite>> {
     -id
     -name
     -type
@@ -74,65 +91,43 @@ package "Project / Assets" {
   }
 
   interface ShapeRelation {
-    +apply()
-  }
-
-  abstract class AnchorRelation {
-    -id
-    -sourceAnchor
-    -targetAnchor
-    -offsetMode (local/world)
-    -rotationPolicy
-    +apply()
-    #resolveTransform()
+    +compose()
   }
 
   class ClipRelation {
-    -id
-    -mode = mask/no-transform
-    +apply()
+    -mode = mask
+    +compose()
   }
 
-  class AttachRelation {
-    -inheritPosition
-    -inheritRotation
-    -inheritScale
+  class LayerRelation {
+    -order/above
+    +compose()
   }
 
-  class FollowShapeRelation {
-    -distance
+  class BooleanRelation {
+    -operation
+    +compose()
   }
 
-  class FollowNodeRelation {
-    -targetNode
-    -distance
+  enum BooleanOp {
+    UNION
+    DIFFERENCE
+    INTERSECT
+    EXCLUDE
   }
 
-  interface RotationMode {
-    +apply(transform)
-  }
-
-  class KeepRotation {
-    +apply(transform)
-  }
-
-  class InheritRotation {
-    +apply(transform)
-  }
-
-  class AlignRotation {
-    +apply(transform)
-  }
-
-  class FixedOffset {
-    +apply(transform)
-  }
-
-  class ShapeGraph {
+  class ShapeComposition <<Mediator>> {
+    -orderedShapes
     -relations
+    +addShape(shape)
     +addRelation(relation)
-    +removeRelation(relation)
     +validate()
+    +compose() : CompositionResult
+  }
+
+  class CompositionResult {
+    -paths
+    +render()
   }
 
   class Curve {
@@ -159,20 +154,35 @@ package "Project / Assets" {
   }
 
   class RigDefinition {
-    -joints/pivots
+    -joints
     -partHierarchy
+    +addJoint(joint)
+    +addRelation(relation)
   }
 
   class Joint {
     -id
     -position
-    -parent
     -type
-    -axes/limits
-    -boundPart
-    +attach(child)
+    -motion
     +move(position)
     +applyMotion()
+    +worldTransform()
+  }
+
+  interface RigTarget {
+    +worldTransform()
+  }
+
+  class JointParentRelation {
+    -id
+    +apply()
+  }
+
+  class JointBinding {
+    -offset
+    -inheritRotation
+    +apply()
   }
 
   enum JointType {
@@ -182,6 +192,45 @@ package "Project / Assets" {
     SADDLE
     CONDYLOID
     GLIDING
+  }
+
+  interface JointMotion <<Strategy>> {
+    +axes()
+    +clamp(pose)
+  }
+
+  class HingeMotion {
+    +axes()
+    +clamp(pose)
+  }
+
+  class PivotMotion {
+    +axes()
+    +clamp(pose)
+  }
+
+  class BallSocketMotion {
+    +axes()
+    +clamp(pose)
+  }
+
+  class SaddleMotion {
+    +axes()
+    +clamp(pose)
+  }
+
+  class CondyloidMotion {
+    +axes()
+    +clamp(pose)
+  }
+
+  class GlidingMotion {
+    +axes()
+    +clamp(pose)
+  }
+
+  class JointMotionFactory <<Factory>> {
+    +create(type)
   }
 
   class RigSolver {
@@ -222,11 +271,12 @@ package "Animation" {
     +play()
   }
 
-  class Snapshot {
+  class Snapshot <<Memento>> {
     -id
     -name
     -assetPose/curveValues
     +capture()
+    +restore()
   }
 
   class Transition {
@@ -273,6 +323,68 @@ package "Scene / Storyboard" {
   }
 }
 
+package "Editing / History" {
+  class EditorSession {
+    -project
+    -selection
+    +dispatch(command)
+    +undo()
+    +redo()
+  }
+
+  interface Command <<Command>> {
+    +label
+    +execute()
+    +undo()
+    +mergeWith(next) : boolean
+  }
+
+  interface RigCommand {
+    +execute()
+    +undo()
+  }
+
+  class AddJointCommand {
+    +execute()
+    +undo()
+  }
+
+  class MoveJointCommand {
+    +execute()
+    +undo()
+  }
+
+  class SetJointTypeCommand {
+    +execute()
+    +undo()
+  }
+
+  class BindTargetCommand {
+    +execute()
+    +undo()
+  }
+
+  class CompositeCommand {
+    -label
+    -children
+    +execute()
+    +undo()
+    +mergeWith(next)
+  }
+
+  class CommandHistory <<Invoker>> {
+    -undoStack
+    -redoStack
+    -pendingTransaction
+    +push(command)
+    +undo()
+    +redo()
+    +beginTransaction(label)
+    +endTransaction()
+    +clear()
+  }
+}
+
 Project "1" *-- "1" AssetLibrary
 AssetLibrary "1" o-- "*" Asset
 Project "1" *-- "1" ShapeLibrary
@@ -286,10 +398,30 @@ Asset "1" *-- "*" Part
 Asset "1" o-- "0..1" Deformer
 Asset "1" *-- "0..1" AssetAnimation
 
-DollRigSession ..> DollTemplate : starts from
-DollRigSession ..> Asset : creates draft
-DollRigSession ..> Rig : creates rig
-DollRigSession o-- "0..1" Joint : active
+AssetBuilder <|.. DollRigBuilder
+DollRigBuilder ..> DollTemplate : starts from
+DollRigBuilder ..> Asset : creates draft
+DollRigBuilder ..> Rig : creates rig
+DollRigBuilder o-- "0..1" Joint : active
+DollRigBuilder ..> Command : emits edits
+DollRigBuilder o-- "*" RigChangeListener
+
+EditorSession o-- "1" CommandHistory
+EditorSession ..> Command : dispatches
+CommandHistory o-- "*" Command
+Command <|.. CompositeCommand
+Command <|.. RigCommand
+RigCommand <|.. AddJointCommand
+RigCommand <|.. MoveJointCommand
+RigCommand <|.. SetJointTypeCommand
+RigCommand <|.. BindTargetCommand
+AddJointCommand ..> Joint
+MoveJointCommand ..> Joint
+SetJointTypeCommand ..> JointType
+BindTargetCommand ..> RigTarget
+
+RigChangeListener <|.. DeformationPreview
+DeformationPreview ..> Rig : renders
 
 Deformer <|.. Rig
 Deformer <|.. DeformBox
@@ -297,29 +429,35 @@ Deformer <|.. DeformPolygon
 Rig *-- RigDefinition
 Rig *-- RigSolver
 RigDefinition "1" *-- "*" Joint
+RigDefinition "1" *-- "*" JointParentRelation
+RigDefinition "1" *-- "*" JointBinding
+JointParentRelation "*" --> "1" Joint : parent
+JointParentRelation "*" --> "1" Joint : child
+JointBinding "*" --> "1" Joint : driven by
+JointBinding "*" --> "1" RigTarget : target
+RigTarget <|.. Part
+RigTarget <|.. Shape
 Joint "1" --> "1" JointType : type
-Joint "0..1" --> "0..1" Part : binds
+Joint o-- "1" JointMotion
+JointMotionFactory ..> JointMotion : creates
+JointMotionFactory ..> JointType : keyed by
 RigSolver o-- "*" CurveDeformer
 CurveDeformer ..> Curve : deforms
 
 Part "1" *-- "*" Shape
 Shape "1" *-- "1..*" Curve : connected curves form shape
 Part "1" o-- "0..1" Style
-Part "1" *-- "1" ShapeGraph
-ShapeGraph "1" o-- "*" Shape
-ShapeGraph "1" *-- "*" ShapeRelation
+Part "1" *-- "1" ShapeComposition
+ShapeComposition "1" o-- "*" Shape : orders
+ShapeComposition "1" *-- "*" ShapeRelation
+ShapeComposition ..> CompositionResult : produces
 
 ShapeRelation <|.. ClipRelation
-ShapeRelation <|.. AnchorRelation
-AnchorRelation <|-- AttachRelation
-AnchorRelation <|-- FollowShapeRelation
-AnchorRelation <|-- FollowNodeRelation
+ShapeRelation <|.. LayerRelation
+ShapeRelation <|.. BooleanRelation
+BooleanRelation --> BooleanOp : operation
 ShapeRelation "*" --> "1" Shape : target
-AnchorRelation o-- RotationMode
-RotationMode <|.. KeepRotation
-RotationMode <|.. InheritRotation
-RotationMode <|.. AlignRotation
-RotationMode <|.. FixedOffset
+BooleanRelation "1" o-- "2..*" Shape : operands
 
 AssetAnimation "1" *-- "*" Snapshot
 AssetAnimation "1" *-- "*" Transition
@@ -350,34 +488,46 @@ end note
 note bottom of Rig
   Curve-based rig/deformers.
   Defined during Asset Creation.
-  Rig holds data + solver; math lives
-  in RigSolver/CurveDeformer.
+  The rig is the only parent-child
+  transform system: joint hierarchy +
+  joint bindings. Shape relations never
+  move shapes.
 end note
 
-note bottom of AnchorRelation
-  Shared anchor/offset/rotation handling.
-  Attach/follow subclasses only resolve
-  what they follow. Rotation behavior is
-  delegated to RotationMode strategies.
+note bottom of ShapeRelation
+  Composition only. Never propagates transforms.
+  Clip / layer / boolean keep source shapes
+  separate and editable (non-destructive).
+  Motion comes only from the rig.
 end note
 
-note bottom of FollowNodeRelation
-  Provisional names (TBD):
-  - shape follows shape at constant distance
-  - shape follows a node on another shape
-    at constant distance
-
-  Rotation/transform behavior is explicit:
-  clip=mask only, attach/follow can
-  keep/inherit/align rotation.
-  Origin/anchor defines pivot/reference.
+note bottom of BooleanRelation
+  Non-destructive boolean: union, difference,
+  intersect, exclude. Sources keep their curves;
+  the composed result is recomputed, never baked.
 end note
 
-note bottom of ShapeGraph
-  Owns relation topology for a part.
-  Shapes no longer wire directly to every
-  relation type; the graph validates cycles
-  and resolves transforms.
+note bottom of JointBinding
+  Rig relation: a joint drives a Part or Shape.
+  This is the only way shapes move with the rig.
+end note
+
+note bottom of JointParentRelation
+  Rig relation: joint-to-joint parent/child.
+  All transform inheritance lives here.
+end note
+
+note bottom of RigTarget
+  Parts and shapes are both bindable.
+  Eye/pupil example: the pupil shape is clipped
+  by the eye shape, and bound to an eye/face joint
+  so the rig moves it independently.
+end note
+
+note bottom of ShapeComposition
+  Non-destructive composition graph for a part.
+  Sources stay editable; compose() returns a
+  derived CompositionResult for render/export.
 end note
 
 note bottom of AssetRef
@@ -386,12 +536,15 @@ note bottom of AssetRef
   asset edits and library reuse.
 end note
 
-note bottom of DollRigSession
-  Simultaneous asset + rig mode.
+note bottom of DollRigBuilder
+  Builder pattern: simultaneous asset + rig.
   Pick torso -> add joints -> drag joints
-  into place -> bind parts -> preview ->
-  finalize into Asset + Rig.
+  into place -> bind parts/shapes to joints ->
+  preview -> build() into Asset + Rig.
   Same Asset/Rig model as draw-then-rig.
+  Edits are emitted as Commands and pushed
+  through EditorSession/CommandHistory so
+  authoring is undoable (also outside doll mode).
 end note
 
 note bottom of JointType
@@ -403,8 +556,49 @@ note bottom of JointType
   - CONDYLOID (2 axes; wrist, knuckles)
   - GLIDING (translation; carpals/tarsals)
 
-  Type drives allowed axes/limits and
-  the pose controls offered in Doll mode.
+  JointMotionFactory maps each type to a
+  JointMotion strategy (axes + clamp).
+end note
+
+note bottom of Command
+  Editor-wide action history (not timeline).
+  Any user edit can be a Command: shape ops,
+  composition, rig edits, scene placement, etc.
+  execute() applies; undo() restores prior state.
+  mergeWith() coalesces high-frequency edits
+  (e.g. drag) into one undo step.
+end note
+
+note bottom of CommandHistory
+  Linear undo/redo stacks. push(cmd): execute,
+  push to undo, clear redo. undo(): pop undo,
+  cmd.undo(), push to redo. redo(): inverse.
+  begin/endTransaction() groups steps into one
+  CompositeCommand (one undo). History is
+  session-scoped; save does not clear it.
+end note
+
+note bottom of RigChangeListener
+  Observer pattern: preview and inspector
+  subscribe to rig edits instead of the
+  builder knowing about UI panels.
+end note
+
+note bottom of Snapshot
+  Memento pattern: capture() stores pose,
+  restore() returns to it. Transitions
+  interpolate between stored mementos.
+end note
+
+note bottom of Project
+  Facade over libraries, scenes, and
+  document lifecycle.
+end note
+
+note bottom of Asset
+  Composite: an asset can contain sub-assets,
+  parts, shapes, and one deformer. Clients
+  treat the tree uniformly.
 end note
 
 @enduml

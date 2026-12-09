@@ -14,7 +14,10 @@ rectangle "Asset Creation" {
   (Edit Curves / Shapes) as UC_EditCurves
   (Set Stroke / Fill Style) as UC_Style
   (Combine Shapes into Asset) as UC_Combine
-  (Relate Shapes - clip/attach) as UC_Relate
+  (Compose Shapes - non-destructive) as UC_Relate
+  (Clip / Mask Shapes) as UC_Clip
+  (Layer / Order Shapes) as UC_Layer
+  (Boolean Shapes - union/difference/...) as UC_Boolean
   (Organize Parts / Layers) as UC_Parts
   (Compose Asset from Sub-Assets) as UC_Compose
   (Define Deformation Controls - Rig/Deform Box/Polygon) as UC_Rig
@@ -23,7 +26,7 @@ rectangle "Asset Creation" {
   (Add Joints) as UC_AddJoints
   (Drag Joints into Place) as UC_MoveJoints
   (Choose Joint Type - 6 anatomy types) as UC_JointType
-  (Bind Parts to Joints) as UC_BindParts
+  (Bind Parts/Shapes to Joints) as UC_BindParts
   (Preview Doll Rig) as UC_PreviewDoll
   (Save Asset to Asset Library) as UC_SaveAsset
   (Save Custom Shape to Shape Library) as UC_SaveShape
@@ -55,6 +58,9 @@ UC_Combine .> UC_DrawCurve : <<include>>
 UC_Combine .> UC_DrawBasic : <<include>>
 UC_Combine .> UC_DrawEllipse : <<include>>
 UC_Relate .> UC_Combine : <<include>>
+UC_Relate .> UC_Clip : <<include>>
+UC_Relate .> UC_Layer : <<include>>
+UC_Relate .> UC_Boolean : <<include>>
 UC_Rig .> UC_Parts : <<include>>
 UC_DollRig .> UC_PickTorso : <<include>>
 UC_DollRig .> UC_AddJoints : <<include>>
@@ -85,9 +91,25 @@ end note
 note right of UC_DollRig
   Simultaneous asset + rig creation:
   pick torso -> add joints -> drag joints
-  into place -> bind parts -> preview.
+  into place -> bind parts/shapes -> preview.
   Produces the same Asset + Rig model
   as draw-then-rig.
+end note
+
+note right of UC_Relate
+  Non-destructive composition:
+  shapes stay separate and editable.
+  Clip, layer, and boolean ops are
+  computed, not baked into geometry.
+  Motion is NOT a shape relation;
+  only the rig moves shapes.
+end note
+
+note right of UC_Rig
+  Rig owns all parent-child transforms:
+  joint hierarchy + joint bindings.
+  A shape can be clipped by another shape
+  while still being moved by the rig.
 end note
 
 note right of UC_JointType
